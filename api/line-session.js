@@ -77,7 +77,8 @@ export default async function handler(req,res) {
     if (action==="verify") {
       const result=await inspectLineSession(req,body.deviceId,body.rememberDevice===true);
       if (!result.session) {
-        const code=result.reason==="REPLACED" ? "SESSION_REPLACED" :
+        const code=result.reason==="SAME_DEVICE_STALE" ? "SESSION_SAME_DEVICE_STALE" :
+          result.reason==="REPLACED" ? "SESSION_REPLACED" :
           result.reason==="REVOKED" ? "SESSION_REVOKED" : "SESSION_EXPIRED";
         return res.status(401).json({ok:false,authenticated:false,code,
           error:code==="SESSION_REPLACED"
