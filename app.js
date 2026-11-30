@@ -49,15 +49,9 @@ const S_USER_KEY = 'ws_catalano_user';
   window.addEventListener('keydown', (e)=>{
     if (e.key==='Enter' || e.key===' ') hideSplash();
   }, { once:true });
-  // Pre-avvio silenzioso del jingle normale.
-  try {
-    if (music){
-      music.muted = true;
-      music.volume = 1;
-      const p = music.play();
-      if (p?.catch) p.catch(()=>{});
-    }
-  } catch {}
+  // The intro plays only from the "Avvia" user gesture.
+  // Trying to autoplay it muted before the tap can lead to inconsistent
+  // playback on mobile browsers and overlapping Christmas audio.
 
   // --- Contatore visite
   function animateCount(el, to) {
