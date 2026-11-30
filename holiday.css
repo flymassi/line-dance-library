@@ -1,0 +1,118 @@
+/* Western Spritz Holiday Edition — 30 Nov 2026 / 6 Jan 2027 */
+body.ws-holiday {--brand:#bb3537;--brandText:#ffe8bf;--glass:rgba(36,29,32,.67);--line:rgba(249,210,140,.33);}
+body.ws-holiday #bg-main {filter:brightness(.65) saturate(.85) sepia(.16)}
+body.ws-holiday #bg-blur {filter:blur(4px) brightness(.53) saturate(.83)}
+body.ws-holiday .hero-sign {filter:drop-shadow(0 5px 16px rgba(244,205,136,.26))}
+body.ws-holiday .course-switch {border-color:rgba(249,213,143,.35);background:linear-gradient(115deg,rgba(14,54,43,.64),rgba(92,22,34,.68))}
+body.ws-holiday .course-tab.active {box-shadow:0 0 0 1px rgba(250,208,125,.27),0 6px 15px rgba(0,0,0,.28)}
+body.ws-holiday .btn-primary {background:linear-gradient(120deg,#9e242c,#d54348);color:#fff4df;border:1px solid rgba(255,220,158,.55)}
+body.ws-holiday .card:not(.card-asia-special) {border-color:rgba(238,207,149,.34)}
+body.ws-holiday .hero:before {
+  content:"";position:absolute;left:4%;right:4%;top:142px;height:10px;
+  pointer-events:none;border-radius:100%;
+  background:repeating-linear-gradient(90deg,transparent 0 12px,rgba(218,175,78,.53) 14px,transparent 16px);
+  opacity:.45;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))
+}
+/* festive hero panel */
+#wsHolidayStrip {width:min(100%,720px);margin:0 auto 15px;padding:11px 14px;
+  border:1px solid rgba(245,204,135,.62);border-radius:17px;
+  background:linear-gradient(115deg,rgba(17,67,47,.90),rgba(100,30,37,.88));
+  box-shadow:0 8px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14);
+  color:#fff4dc;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  text-align:left;position:relative;overflow:hidden}
+#wsHolidayStrip:before {content:"✦  ✧  ✦  ✧  ✦";position:absolute;top:1px;right:7px;color:rgba(255,218,141,.35);font-size:11px;letter-spacing:4px;pointer-events:none}
+.ws-holiday-strap {font:700 clamp(12px,2.6vw,16px) Georgia,serif;letter-spacing:.25px}
+.ws-holiday-strap small{display:block;font:500 11px/1.4 system-ui,sans-serif;opacity:.81;margin-top:4px}
+#wsHolidayStrip button{flex-shrink:0;background:linear-gradient(130deg,#efc978,#a66629);border:1px solid #ffe5aa;color:#322216;border-radius:99px;padding:9px 14px;font:800 12px system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+#wsHolidayStrip button:hover,#wsHolidayStrip button:focus-visible{filter:brightness(1.14)}
+/* snow */
+#wsHolidaySnow{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+.ws-snowflake{position:absolute;top:-8vh;left:var(--x);font-size:var(--size);opacity:var(--opacity);line-height:1;
+  color:rgba(255,255,255,.92);text-shadow:0 0 5px rgba(255,255,255,.5);
+  animation:wsSnowfall var(--duration) linear var(--delay) infinite;
+  will-change:transform}
+@keyframes wsSnowfall{from{transform:translate3d(0,-10vh,0) rotate(0)}
+to{transform:translate3d(var(--drift),115vh,0) rotate(190deg)}}
+/* modal and advent calendar */
+#wsHolidayModal{position:fixed;inset:0;z-index:2100;display:grid;place-items:center;
+  background:rgba(6,15,17,.84);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+  padding:16px;overscroll-behavior:contain}
+#wsHolidayModal[hidden]{display:none!important}
+.ws-holiday-board{width:min(100%,760px);max-height:min(92dvh,940px);overflow:auto;
+  border:2px solid rgba(247,211,150,.75);border-radius:24px;
+  background:radial-gradient(ellipse at 50% -30%,rgba(122,64,54,.55),transparent 75%),linear-gradient(155deg,#173b34,#122b2d 58%,#502831);
+  color:#fff0d6;box-shadow:0 24px 80px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.15);
+  padding:clamp(15px,3.5vw,27px);position:relative}
+.ws-holiday-top{display:flex;gap:10px;align-items:start;justify-content:space-between}
+.ws-holiday-overline{font:800 10px system-ui,sans-serif;letter-spacing:2.6px;text-transform:uppercase;color:#f6cb83}
+.ws-holiday-heading{font:700 clamp(22px,4vw,35px) Georgia,serif;margin:5px 0;color:#ffe6aa;text-shadow:0 3px 6px rgba(0,0,0,.4)}
+.ws-holiday-intro{font-size:12px;line-height:1.6;color:#ecdfd1;margin:7px 0}
+.ws-holiday-close{border:1px solid rgba(255,224,174,.48);color:#fff2dd;background:rgba(255,255,255,.09);border-radius:12px;
+  font:800 12px system-ui,sans-serif;cursor:pointer;padding:9px 12px;flex-shrink:0}
+.ws-holiday-close:hover,.ws-holiday-close:focus-visible{background:rgba(255,255,255,.18)}
+.ws-holiday-progress{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:17px 0 7px;font-size:12px;font-weight:800}
+.ws-holiday-progress strong{color:#ffe2a3;font-size:15px}
+.ws-holiday-track{height:7px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;margin-bottom:16px}
+.ws-holiday-track span{display:block;height:100%;width:var(--progress);background:linear-gradient(90deg,#e69a4c,#fbe39a);border-radius:inherit;transition:width .3s}
+.ws-holiday-calendar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(5px,1.4vw,10px)}
+.ws-holiday-door{aspect-ratio:1 / 1.04;min-width:0;border-radius:13px;
+  border:1px solid rgba(251,208,131,.52);background:linear-gradient(145deg,#7d2635,#a83d39 56%,#5c1d34);color:#ffeac4;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 8px rgba(0,0,0,.28);
+  display:grid;place-content:center;gap:2px;position:relative;cursor:pointer;transition:transform .18s,box-shadow .18s;
+  font-family:Georgia,serif}
+.ws-holiday-door:nth-child(3n+2){background:linear-gradient(140deg,#215c49,#2a6d4d 55%,#184033)}
+.ws-holiday-door:nth-child(5n+1){background:linear-gradient(140deg,#86512a,#a26c39 55%,#5e331c)}
+.ws-holiday-door .num{font-size:clamp(20px,4vw,30px);font-weight:900}
+.ws-holiday-door .symbol{font-size:clamp(11px,2vw,16px);line-height:1.1}
+.ws-holiday-door.is-opened{border-color:#f0d68c;box-shadow:inset 0 0 0 1px rgba(255,247,203,.15),0 0 16px rgba(239,203,126,.24)}
+.ws-holiday-door.is-opened .num{font-size:clamp(15px,3vw,24px)}
+.ws-holiday-door.is-today{outline:3px solid #ffe6a2;outline-offset:2px;animation:wsHolidayGlow 2.3s ease-in-out infinite}
+.ws-holiday-door.is-locked{opacity:.47;filter:saturate(.45);cursor:not-allowed}
+.ws-holiday-door:not(.is-locked):hover,.ws-holiday-door:not(.is-locked):focus-visible{transform:translateY(-3px) scale(1.02);box-shadow:0 8px 18px rgba(0,0,0,.5),0 0 18px rgba(255,221,149,.23)}
+.ws-holiday-door:disabled{pointer-events:none}
+@keyframes wsHolidayGlow{50%{box-shadow:0 0 20px rgba(255,214,127,.55),inset 0 0 12px rgba(255,214,127,.2)}}
+.ws-holiday-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap}
+.ws-holiday-options{display:flex;gap:7px;flex-wrap:wrap}
+.ws-holiday-option{font-size:11px;font-weight:800;padding:8px 10px;border-radius:100px;cursor:pointer;
+  border:1px solid rgba(255,214,150,.45);background:rgba(16,38,35,.72);color:#f9e6c7}
+.ws-holiday-option[aria-pressed="false"]{opacity:.65}
+.ws-holiday-note{font-size:10px;opacity:.75;line-height:1.4;max-width:310px}
+.ws-holiday-gift{margin:14px 0 2px;border-radius:16px;padding:17px;background:linear-gradient(135deg,rgba(243,199,123,.15),rgba(255,255,255,.055));
+  border:1px solid rgba(251,219,159,.42);text-align:center;animation:wsGiftIn .32s ease-out}
+.ws-holiday-gift[hidden]{display:none!important}
+.ws-holiday-gift-icon{font-size:43px;line-height:1.25}
+.ws-holiday-gift h4{font:700 clamp(19px,3vw,25px) Georgia,serif;color:#ffe7ad;margin:8px auto}
+.ws-holiday-gift p{line-height:1.65;color:#f6e9da;font-size:13px;margin:8px auto;max-width:560px}
+.ws-holiday-gift-actions{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ws-holiday-gift-actions button{min-height:39px;padding:9px 15px;border:1px solid #e9c27c;border-radius:13px;background:linear-gradient(130deg,#c28b48,#f7d991);
+  color:#332318;font-weight:900;cursor:pointer}
+.ws-holiday-gift-actions button.ws-answer{background:rgba(255,255,255,.07);color:#ffe6ad}
+.ws-holiday-gift-actions button.ws-answer:disabled{opacity:.7;cursor:default}
+.ws-holiday-quiz-result{font-size:12px;min-height:18px;color:#ffe6a7;margin-top:8px}
+.ws-holiday-gift-badge{font-size:11px;color:#ffe6a3;letter-spacing:.5px;font-weight:800;margin-top:13px}
+.ws-holiday-today-note{font-size:12px;line-height:1.5;margin:8px 0 0;opacity:.78}
+@keyframes wsGiftIn{from{transform:scale(.93);opacity:.2}to{transform:scale(1);opacity:1}}
+body.ws-holiday #btnDuel,body.ws-holiday #btnDuelArena,body.ws-holiday #btnOpenChallenge {
+  border-color:#ffe0a3!important;box-shadow:0 0 16px rgba(252,211,130,.3),inset 0 1px 0 rgba(255,255,255,.19)!important;
+}
+body.ws-holiday #btnDuel{background:linear-gradient(130deg,#712d36,#ad3844 60%,#d5a052)!important}
+body.ws-holiday #btnDuelArena{background:linear-gradient(130deg,#1e6554,#287a60 60%,#bd9149)!important}
+body.ws-holiday #btnOpenChallenge{background:linear-gradient(130deg,#8a3834,#ae4e3f 60%,#286b55)!important}
+body.ws-holiday #btnDuel:after,body.ws-holiday #btnDuelArena:after,body.ws-holiday #btnOpenChallenge:after {
+  content:"🎄";background:#12543b;animation:none;border-color:#ffe9b1;padding:3px 4px;font-size:10px
+}
+body.ws-holiday .duel-card,body.ws-holiday .oc-card{border-color:rgba(253,218,148,.76)!important;
+  box-shadow:0 21px 55px rgba(0,0,0,.72),0 0 20px rgba(245,199,129,.16)!important}
+body.ws-holiday .duel-welcome-icon:before,body.ws-holiday .oc-hero:before{content:"🎅🎄";display:block;font-size:25px}
+@media(max-width:620px){
+ #wsHolidayStrip{padding:10px 12px;gap:7px}
+ #wsHolidayStrip button{padding:9px 10px;font-size:11px}
+ .ws-holiday-calendar{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ .ws-holiday-door{aspect-ratio:1/.85}
+ .ws-holiday-board{max-height:94dvh;padding:14px;border-radius:19px}
+ .ws-holiday-heading{font-size:25px}
+}
+@media(prefers-reduced-motion:reduce){
+ .ws-snowflake{display:none}
+ .ws-holiday-door,.ws-holiday-gift{animation:none!important;transition:none!important}
+}
