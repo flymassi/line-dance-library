@@ -120,6 +120,24 @@
           return true;
         }
         reason=String(data.code||"");
+        if(reason==="SESSION_SAME_DEVICE_STALE") {
+          // A second tab may have received a newer cookie while this tab's
+          // verification was already running. Retry before treating it as
+          // a real logout; the saved username must never be lost here.
+          const fresh=await requestSession("verify",{rememberDevice:!deviceConfirmed()});
+          if(currentGeneration!==generation)return false;
+          if(fresh.response.ok&&fresh.data.ok&&fresh.data.authenticated) {
+            store(fresh.data);
+            remember(fresh.data.user);
+            closeLogin();
+            if(!previous||oldUsername!==username)syncUI();
+            return true;
+          }
+          reason=String(fresh.data.code||"");
+          // If both verification requests used a stale cookie, only this
+          // authorized device may renew its session (server checked).
+          if(reason==="SESSION_SAME_DEVICE_STALE") reason="SESSION_EXPIRED";
+        }
         if(reason==="SESSION_EXPIRED"&&rememberedUsername()) {
           // Renew only if Redis still associates this exact browser device
           // with the username. It cannot reclaim a newer device's session.
@@ -355,6 +373,8 @@
     }
   });
   // Revalidate sessions when returning to the app; otherwise every 30 seconds.
+  // A normal close does not log the user out. The button below is explicitly
+  // a change-of-user action and clears the remembered name intentionally.
   refresh();
   window.addEventListener("focus",()=>{if(!document.hidden&&(authenticated||rememberedUsername()))refresh();});
   window.addEventListener("pageshow",()=>{if(!document.hidden&&(authenticated||rememberedUsername()))refresh();});
