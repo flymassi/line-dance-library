@@ -1,0 +1,131 @@
+/* Western Spirit Events · independent layout, compatible with the holiday edition */
+#wsEventsBanner {
+  width:min(100%,760px);margin:7px auto 16px;padding:13px 15px;
+  position:relative;display:flex;align-items:center;gap:12px;
+  text-align:left;color:#fff4da;border:1px solid rgba(249,202,119,.62);
+  border-radius:17px;background:
+   radial-gradient(110% 200% at 0% 50%,rgba(154,88,36,.38),transparent 75%),
+   linear-gradient(110deg,rgba(23,40,40,.95),rgba(67,36,32,.96));
+  box-shadow:0 10px 24px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.ws-events-icon{display:grid;place-items:center;flex:0 0 47px;height:47px;font-size:30px;
+ background:rgba(251,208,139,.10);border:1px solid rgba(255,222,167,.32);border-radius:14px}
+.ws-events-banner-copy{flex:1;min-width:0}
+.ws-events-kicker{font-size:10px;font-weight:900;letter-spacing:1.55px;color:#edca85}
+.ws-events-banner-title{display:block;color:#ffefcd;font:700 clamp(14px,2.4vw,18px)/1.35 Georgia,serif;margin:3px 0}
+.ws-events-banner-meta{color:#e8d8c6;font-size:11px;line-height:1.55}
+.ws-events-countdown{font-size:12px;font-weight:900;color:#ffe4a3;margin-top:3px}
+.ws-events-open{flex-shrink:0;cursor:pointer;background:linear-gradient(120deg,#c59a57,#ffdc90);
+ color:#312011;border:1px solid #fff0ba;border-radius:20px;padding:11px 15px;font-weight:900;font-size:12px;
+ box-shadow:0 3px 10px rgba(0,0,0,.28)}
+.ws-events-open:hover,.ws-events-open:focus-visible{filter:brightness(1.13)}
+#wsEventsBanner.ws-events-urgent{border-color:#ffe0a6;box-shadow:0 0 16px rgba(235,174,90,.18),0 8px 22px rgba(0,0,0,.38)}
+#wsEventsBanner.ws-events-urgent .ws-events-kicker{color:#ffdc95}
+/* Overlay above the page and below the splash; backdrop keeps readability. */
+#wsEventsModal{position:fixed;inset:0;z-index:2050;padding:14px;display:grid;place-items:center;
+ background:rgba(5,12,16,.84);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#wsEventsModal[hidden],.ws-events-flyer[hidden],.ws-events-list[hidden],.ws-events-admin[hidden],.ws-events-admin-trigger[hidden] {display:none!important}
+.ws-events-panel{width:min(96vw,830px);max-height:min(95dvh,1000px);overflow-y:auto;overscroll-behavior:contain;
+ position:relative;padding:clamp(15px,3vw,26px);border:2px solid rgba(248,203,127,.56);border-radius:24px;
+ background:radial-gradient(ellipse at 2% -10%,rgba(149,79,44,.34),transparent 65%),linear-gradient(145deg,#172e2e,#101f22 53%,#39252a);
+ box-shadow:0 24px 80px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,255,255,.14);color:#f5e9d8}
+.ws-events-top{display:flex;align-items:start;gap:14px;justify-content:space-between}
+.ws-events-eyebrow{font-size:10px;font-weight:900;letter-spacing:2px;color:#eabe79}
+.ws-events-heading{font:700 clamp(23px,4vw,32px) Georgia,serif;color:#ffde9a;margin:5px 0 0}
+.ws-events-close{border:1px solid rgba(255,230,174,.37);border-radius:13px;background:rgba(255,255,255,.10);
+ color:#fff5da;padding:9px 13px;font-weight:800;cursor:pointer;flex-shrink:0}
+.ws-events-close:hover,.ws-events-close:focus-visible{background:rgba(255,255,255,.2)}
+.ws-events-description{font-size:12px;line-height:1.5;color:#dbd4c8;margin:6px 0 17px}
+.ws-events-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
+.ws-events-month{background:#122829;border:1px solid rgba(248,216,157,.55);color:#fff3dc;
+ padding:9px;border-radius:12px;font:800 13px system-ui,sans-serif;max-width:180px;min-height:40px}
+.ws-events-tab{border:1px solid rgba(251,215,155,.32);background:rgba(255,255,255,.06);
+ border-radius:24px;color:#f8e5c4;padding:10px 12px;font:800 12px system-ui,sans-serif;cursor:pointer;min-height:40px}
+.ws-events-tab.is-active,.ws-events-tab:focus-visible{background:linear-gradient(125deg,#a86629,#5e3a24);border-color:#ffdf9a}
+.ws-events-admin-trigger{background:rgba(96,65,112,.26);border-color:rgba(225,192,251,.55)}
+.ws-events-notice{margin:8px 0;color:#a8e7c9;font-size:12px;font-weight:750;line-height:1.45}
+.ws-events-notice:empty{display:none}
+.ws-events-notice.ws-events-error{color:#ffc1ab}
+.ws-events-list{display:grid;gap:11px}
+.ws-events-card{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:12px;
+ border:1px solid rgba(246,204,127,.30);border-radius:16px;padding:13px;background:rgba(255,255,255,.055);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+.ws-events-card.ws-events-past{opacity:.63}
+.ws-events-daybox{display:grid;place-content:center;gap:3px;text-align:center;
+ min-height:65px;background:linear-gradient(145deg,#78302d,#aa6338);border:1px solid #d5a35b;border-radius:13px}
+.ws-events-daybox strong{font:800 25px Georgia,serif;color:#fff2d6}
+.ws-events-daybox span{font-size:11px;font-weight:900;text-transform:uppercase;color:#fff2d9}
+.ws-events-eventcopy{min-width:0}
+.ws-events-venue{color:#ffe0a0;font:700 clamp(14px,2.4vw,18px)/1.35 Georgia,serif;overflow-wrap:anywhere}
+.ws-events-eventtitle{color:#f9edda;font-size:12px;font-weight:800;margin:3px 0}
+.ws-events-eventtime,.ws-events-address{color:#d8cab7;font-size:11px;line-height:1.5}
+.ws-events-notes{color:#ebdac4;font-size:11px;line-height:1.5;margin:6px 0}
+.ws-events-label{display:inline-block;margin-top:6px;padding:4px 8px;border:1px solid rgba(244,197,125,.46);
+ border-radius:20px;color:#f7d8a5;background:rgba(229,161,75,.12);font-size:10px;font-weight:850}
+.ws-events-card-actions{align-self:center}
+.ws-events-remind,.ws-events-fullscreen{cursor:pointer;border:1px solid rgba(244,216,158,.66);
+ border-radius:12px;padding:10px 13px;background:rgba(217,161,80,.20);color:#ffe4b2;
+ font-size:11px;font-weight:850;white-space:nowrap}
+.ws-events-remind:hover,.ws-events-remind:focus-visible,.ws-events-fullscreen:hover{background:rgba(217,161,80,.32)}
+.ws-events-empty{font-size:13px;text-align:center;line-height:1.6;color:#e6d5bd;padding:23px}
+.ws-events-flyer-frame{max-width:680px;margin:auto;text-align:center}
+.ws-events-original-flyer{width:auto;max-width:100%;height:auto;max-height:70dvh;object-fit:contain;display:block;
+ margin:auto;border-radius:13px;box-shadow:0 10px 30px rgba(0,0,0,.52)}
+.ws-events-fullscreen{display:block;margin:13px auto}
+.ws-events-flyer-caption{font-size:11px;color:#d9c6a9;line-height:1.5;margin:12px auto}
+.ws-events-digital-poster{max-width:540px;margin:auto;border:2px solid rgba(248,193,99,.48);border-radius:16px;
+ padding:clamp(17px,4vw,31px);color:#fff0d6;background:
+ radial-gradient(ellipse at 50% 10%,rgba(140,67,44,.35),transparent 50%),
+ repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0px,rgba(0,0,0,.08) 2px,transparent 4px,transparent 15px),
+ linear-gradient(130deg,#40251c,#160e0e 75%);
+ box-shadow:inset 0 0 25px rgba(0,0,0,.65),0 12px 25px rgba(0,0,0,.43)}
+.ws-events-poster-overline{font:800 11px Georgia,serif;letter-spacing:1.5px;color:#f7cf91}
+.ws-events-poster-heading{font:900 clamp(24px,6vw,39px) Georgia,serif;line-height:1.25;color:#fff8e6;margin:11px 0 2px}
+.ws-events-poster-month{font:900 clamp(19px,4vw,27px) Georgia,serif;letter-spacing:1px;color:#f8c56d;margin-bottom:17px}
+.ws-events-poster-row{padding:10px 5px 12px;border-top:2px solid #a7362e;display:grid;gap:4px}
+.ws-events-poster-row strong{font:800 clamp(16px,3.8vw,22px) Georgia,serif;color:#f6cb81;text-transform:capitalize}
+.ws-events-poster-row div{font-weight:800;font-size:13px}
+.ws-events-poster-row small{color:#f2e4cf;font-size:12px;line-height:1.45}
+.ws-events-poster-footer{border-top:2px solid #a7362e;padding-top:12px;color:#f7c77b;font:800 11px Georgia,serif;letter-spacing:2px}
+.ws-events-image-cover{position:fixed;inset:0;z-index:2900;padding:15px;display:flex;flex-direction:column;align-items:center;gap:12px;
+ background:rgba(5,10,14,.97);overflow:auto}
+.ws-events-image-cover img{max-width:98%;width:auto;height:auto;object-fit:contain}
+.ws-events-image-cover .ws-events-close{align-self:end}
+.ws-events-admin{margin:24px 0 0;padding:18px;border:1px dashed rgba(229,185,248,.58);border-radius:16px;
+ background:rgba(50,37,59,.40)}
+.ws-events-admin h3{margin:0 0 6px;font:800 17px Georgia,serif;color:#f4d0ff}
+.ws-events-muted{font-size:12px;line-height:1.55;color:#e1d3e1;margin:7px 0 14px}
+.ws-events-admin-select{margin:12px 0}
+.ws-events-admin-select select{width:100%}
+.ws-events-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ws-events-field{display:flex;flex-direction:column;gap:5px;color:#f8e8d7;font-size:11px;font-weight:850}
+.ws-events-field span{line-height:1.35}
+.ws-events-field.ws-events-wide{grid-column:span 2}
+.ws-events-control{min-width:0;min-height:40px;border-radius:10px;border:1px solid rgba(235,205,158,.39);
+ background:#101f22;color:#fff4df;font:500 13px system-ui,sans-serif;padding:9px 10px;width:100%}
+.ws-events-control:focus-visible{outline:2px solid #edc17d}
+textarea.ws-events-control{min-height:85px;resize:vertical}
+.ws-events-editor-actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+.ws-events-admin-save{background:linear-gradient(130deg,#f0c47a,#b98245);border:1px solid #fbe0ad;
+ border-radius:11px;padding:10px 14px;color:#302011;font-size:12px;font-weight:900;cursor:pointer}
+.ws-events-admin-delete{background:rgba(150,47,45,.28);color:#fcd5cd;border:1px solid rgba(255,160,146,.49);
+ border-radius:11px;padding:10px 14px;font-size:12px;font-weight:850;cursor:pointer}
+.ws-events-admin-save:disabled,.ws-events-admin-delete:disabled{opacity:.5;cursor:wait}
+.ws-events-admin-flyer{border-top:1px solid rgba(255,255,255,.16);margin-top:22px;padding-top:17px;display:grid;gap:10px}
+@media(max-width:680px){
+ #wsEventsBanner{padding:11px;gap:8px}
+ .ws-events-icon{flex-basis:38px;height:38px;font-size:23px}
+ .ws-events-banner-title{font-size:13px}
+ .ws-events-open{padding:10px 9px;font-size:11px}
+ .ws-events-panel{width:96vw;padding:13px;border-radius:17px}
+ .ws-events-card{grid-template-columns:50px 1fr;gap:10px;padding:10px}
+ .ws-events-daybox{min-height:58px}
+ .ws-events-daybox strong{font-size:21px}
+ .ws-events-card-actions{grid-column:2}
+ .ws-events-remind{width:100%;padding:10px}
+ .ws-events-editor-grid{grid-template-columns:1fr}
+ .ws-events-field.ws-events-wide{grid-column:1}
+}
+@media(prefers-reduced-motion:reduce){
+ #wsEventsBanner,.ws-events-card{animation:none!important;transition:none!important}
+}
