@@ -5,6 +5,7 @@ import {
 import crypto from "node:crypto";
 import {normalizeUsername} from "../lib/catalano-store.js";
 import {verifyCatalanoSession} from "../lib/catalano-access.js";
+import {adventStatus,claimAdventBadge,setAdventVisibility,adventLeaderboard} from "../lib/advent-badges.js";
 
 function equal(a,b) {
   const aa=Buffer.from(String(a)),bb=Buffer.from(String(b));
@@ -30,6 +31,29 @@ export default async function handler(req,res) {
   const body=req.body && typeof req.body==="object" && !Array.isArray(req.body) ? req.body : {};
   const action=String(body.action||"");
   try {
+    // Reuse the existing serverless endpoint (12-function Hobby limit).
+    // Only the opted-in leaderboard is public. Awarding/ownership requires
+    // a verified Line Dance cookie and matching authorized browser device.
+    if(action==="advent-leaderboard") {
+      return res.status(200).json(await adventLeaderboard());
+    }
+    if(["advent-status","advent-claim","advent-visibility"].includes(action)) {
+      const result=await inspectLineSession(req,body.deviceId);
+      if(!result.session) {
+        return res.status(401).json({ok:false,code:"AUTH_REQUIRED",
+          error:"Accedi a Line Dance per conquistare i badge dell'Avvento."});
+      }
+      const user=result.session.user;
+      if(action==="advent-status") {
+        return res.status(200).json({ok:true,...await adventStatus(user)});
+      }
+      if(action==="advent-visibility") {
+        if(typeof body.visible!=="boolean")return res.status(400).json({ok:false,error:"Visibilità non valida."});
+        return res.status(200).json(await setAdventVisibility(user,body.visible));
+      }
+      const claim=await claimAdventBadge(user,body.day);
+      return res.status(claim.ok?200:409).json(claim);
+    }
     if (action==="admin-list" || action==="admin-revoke") {
       const adminSession=await verifyCatalanoSession(req,body.deviceId);
       if(!adminSession?.admin||
