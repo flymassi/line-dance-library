@@ -416,7 +416,6 @@
       try{
         const id=editingId||("ws-"+crypto.randomUUID());
         const item={id};
-        for(const [,,] of fields){} // controls are read below
         Object.keys(controls).forEach(key=>item[key]=trimmed(controls[key].value));
         const events=state.events.filter(x=>x.id!==id).concat(item);
         const data=await post("save",{revision:state.revision,events});
