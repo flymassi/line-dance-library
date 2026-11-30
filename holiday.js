@@ -429,7 +429,9 @@
       if(!badgeNotice.isConnected||Number(gift.dataset.day)!==day)return;
       badgeNotice.textContent=earned()
         ?"🏅 Badge conquistato puntualmente: "+badgeNames[day-1]
-        :"🔒 Badge non ottenuto: si poteva conquistare soltanto il "+day+" dicembre.";
+        :!badgesLoaded
+          ?"🔐 Accedi a Line Dance per verificare i tuoi badge. Riaprire una casella in ritardo non assegna il premio."
+          :"🔒 Badge non ottenuto: si poteva conquistare soltanto il "+day+" dicembre.";
       return;
     }
     if(!hasBadgeAccess()){
