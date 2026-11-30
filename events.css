@@ -62,7 +62,7 @@
 .ws-events-notes{color:#ebdac4;font-size:11px;line-height:1.5;margin:6px 0}
 .ws-events-label{display:inline-block;margin-top:6px;padding:4px 8px;border:1px solid rgba(244,197,125,.46);
  border-radius:20px;color:#f7d8a5;background:rgba(229,161,75,.12);font-size:10px;font-weight:850}
-.ws-events-card-actions{align-self:center}
+.ws-events-card-actions{align-self:center;display:flex;flex-direction:column;gap:7px}
 .ws-events-remind,.ws-events-fullscreen{cursor:pointer;border:1px solid rgba(244,216,158,.66);
  border-radius:12px;padding:10px 13px;background:rgba(217,161,80,.20);color:#ffe4b2;
  font-size:11px;font-weight:850;white-space:nowrap}
@@ -121,8 +121,8 @@ textarea.ws-events-control{min-height:85px;resize:vertical}
  .ws-events-card{grid-template-columns:50px 1fr;gap:10px;padding:10px}
  .ws-events-daybox{min-height:58px}
  .ws-events-daybox strong{font-size:21px}
- .ws-events-card-actions{grid-column:2}
- .ws-events-remind{width:100%;padding:10px}
+ .ws-events-card-actions{grid-column:2;flex-direction:row;flex-wrap:wrap}
+ .ws-events-remind{flex:1;min-width:110px;padding:10px}
  .ws-events-editor-grid{grid-template-columns:1fr}
  .ws-events-field.ws-events-wide{grid-column:1}
 }
