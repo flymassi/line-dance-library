@@ -116,3 +116,28 @@ body.ws-holiday .duel-welcome-icon:before,body.ws-holiday .oc-hero:before{conten
  .ws-snowflake{display:none}
  .ws-holiday-door,.ws-holiday-gift{animation:none!important;transition:none!important}
 }
+
+
+/* Read-only Advent preview: available to authenticated Catalano administrators. */
+.ws-holiday-adminbar {
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  margin:14px 0;padding:11px 12px;
+  background:linear-gradient(100deg,rgba(79,52,110,.35),rgba(18,54,56,.55));
+  border:1px dashed rgba(234,197,255,.56);border-radius:13px
+}
+.ws-holiday-adminbar[hidden]{display:none!important}
+.ws-holiday-adminbar button{
+  border-radius:10px;border:1px solid rgba(244,216,255,.53);
+  background:linear-gradient(125deg,#57396b,#75507e);color:#fff7ff;
+  padding:9px 12px;font:800 12px system-ui,sans-serif;cursor:pointer
+}
+.ws-holiday-adminbar .ws-holiday-admin-copy{background:rgba(248,239,255,.08);color:#f6e3fc}
+.ws-holiday-adminbar button:focus-visible,.ws-holiday-adminbar button:hover{filter:brightness(1.17)}
+.ws-holiday-adminbar button:disabled{opacity:.55;cursor:wait}
+.ws-holiday-admin-status{width:100%;margin:0;font-size:11px;line-height:1.5;color:#eed5f4}
+.ws-holiday-door.is-admin-preview {opacity:1;filter:none;background:linear-gradient(135deg,#393457,#7a4c73)!important;
+ border-color:rgba(222,186,252,.55);outline:0}
+.ws-holiday-door.is-admin-preview .symbol{font:800 clamp(8px,1.3vw,10px) system-ui,sans-serif;opacity:.85}
+.ws-holiday-door.is-preview-selected{outline:3px solid #e5c2ff;outline-offset:2px}
+.ws-holiday-preview-note {border:1px dashed rgba(235,198,249,.65);
+ background:rgba(135,68,151,.20);padding:9px;border-radius:10px;font-weight:750}
