@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { redisCommand } from "../lib/catalano-store.js";
+import { eventsHandler } from "../lib/events-store.js";
 
 const WINDOW_HOURS = 6;
 const WINDOW_MS = WINDOW_HOURS * 60 * 60 * 1000;
@@ -16,6 +17,9 @@ function hashIp(ip) {
 }
 
 export default async function handler(req, res) {
+  // Share the existing Vercel function slot without changing visit counting.
+  // /api/visits?resource=events is a separate public/admin event service.
+  if (req.query?.resource === "events") return eventsHandler(req,res);
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ error: "Method Not Allowed" });
