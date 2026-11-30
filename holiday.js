@@ -103,7 +103,7 @@
     if(!soundEnabled)return;
     try{
       if(!sound){
-        sound=new Audio("./assets/audio/jingle-bells.mp3");
+        sound=new Audio("./assets/audio/jingle-bells_full.mp3");
         sound.preload="none";
         sound.volume=.32;
       }
@@ -112,7 +112,7 @@
       sound.currentTime=0;
       const playback=sound.play();
       if(playback?.catch)playback.catch(()=>{});
-      soundTimer=setTimeout(()=>{try{sound.pause();sound.currentTime=0}catch{}},3800);
+      soundTimer=setTimeout(()=>{try{sound.pause();sound.currentTime=0}catch{}},8000);
     }catch{}
   }
   function make(tag,cls="",text=""){
