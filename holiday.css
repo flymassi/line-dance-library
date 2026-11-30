@@ -141,3 +141,57 @@ body.ws-holiday .duel-welcome-icon:before,body.ws-holiday .oc-hero:before{conten
 .ws-holiday-door.is-preview-selected{outline:3px solid #e5c2ff;outline-offset:2px}
 .ws-holiday-preview-note {border:1px dashed rgba(235,198,249,.65);
  background:rgba(135,68,151,.20);padding:9px;border-radius:10px;font-weight:750}
+
+
+/* Advent badges: only server-verified same-day claims count. */
+.ws-holiday-progress {flex-wrap:wrap}
+.ws-holiday-ranking-toggle{
+  cursor:pointer;border:1px solid rgba(255,221,158,.68);
+  border-radius:999px;padding:8px 12px;color:#332318;
+  background:linear-gradient(125deg,#f9da8d,#b98747);
+  font:800 12px system-ui,sans-serif
+}
+.ws-holiday-ranking-toggle:hover,
+.ws-holiday-ranking-toggle:focus-visible {filter:brightness(1.13)}
+.ws-holiday-door.is-badge-earned:not(.is-admin-preview) {
+  border-color:#ffeb9c;box-shadow:0 0 0 1px rgba(248,222,148,.33),0 0 18px rgba(255,217,127,.23)
+}
+.ws-holiday-door.is-badge-earned .symbol {color:#ffe6a3;font-size:clamp(10px,1.8vw,13px)}
+.ws-holiday-door.is-badge-missed:not(.is-admin-preview):not(.is-today) {
+  filter:saturate(.64)
+}
+.ws-holiday-ranking{
+  margin:16px 0 10px;padding:16px;
+  background:linear-gradient(140deg,rgba(17,45,43,.96),rgba(70,40,47,.90));
+  border:1px solid rgba(242,206,149,.55);border-radius:16px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09)
+}
+.ws-holiday-ranking[hidden]{display:none!important}
+.ws-holiday-ranking h3{margin:0 0 8px;font:700 clamp(19px,3vw,25px) Georgia,serif;color:#ffde9a}
+.ws-holiday-ranking p{font-size:12px;line-height:1.55;color:#f4e3cb}
+.ws-holiday-ranking-mine{
+  padding:10px 12px;border:1px solid rgba(255,210,147,.35);
+  border-radius:11px;background:rgba(255,255,255,.06);font-weight:750
+}
+.ws-holiday-ranking-list{max-height:300px;overflow:auto;overscroll-behavior:contain}
+.ws-holiday-rank-row{
+  display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;
+  border-bottom:1px solid rgba(255,255,255,.12);padding:10px 4px;font-size:12px
+}
+.ws-holiday-rank-row:last-child{border-bottom:0}
+.ws-holiday-rank-number{font-weight:900;color:#f4cb85}
+.ws-holiday-rank-name{min-width:0;overflow-wrap:anywhere;font-weight:800;color:#ffedd3}
+.ws-holiday-rank-row strong{color:#ffe1a1;white-space:nowrap}
+.ws-holiday-ranking-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ws-holiday-ranking-actions button{
+  cursor:pointer;min-height:39px;border-radius:12px;padding:9px 13px;
+  color:#342518;background:linear-gradient(125deg,#ffdfa4,#b78548);
+  border:1px solid #ffe6ae;font:800 12px system-ui,sans-serif
+}
+.ws-holiday-ranking-actions .ws-holiday-ranking-refresh{background:rgba(255,255,255,.09);color:#fff3dd}
+.ws-holiday-ranking-actions button:disabled{opacity:.54;cursor:wait}
+.ws-holiday-gift-badge{line-height:1.6}
+@media(max-width:620px){
+  .ws-holiday-ranking-toggle{width:100%}
+  .ws-holiday-ranking-actions button{flex:1}
+}
