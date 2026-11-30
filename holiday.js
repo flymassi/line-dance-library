@@ -1,0 +1,393 @@
+/* Western Spritz — Christmas Holiday Edition 2026. Purely cosmetic/optional fun. */
+(() => {
+  "use strict";
+  const YEAR=2026;
+  const PREFIX="ws_xmas_2026_";
+  const STORAGE_OPEN=PREFIX+"opened_v1";
+  const STORAGE_SOUND=PREFIX+"sound";
+  const STORAGE_SNOW=PREFIX+"snow";
+  const START=new Date("2026-11-30T00:00:00+01:00");
+  const END=new Date("2027-01-07T00:00:00+01:00");
+  const dateParts=new Intl.DateTimeFormat("en-GB",{
+    timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"
+  });
+  const $=id=>document.getElementById(id);
+  const messages=[
+    {icon:"🎄",title:"Benvenuto, Santa Cowboy!",text:"La pista si illumina: comincia il nostro Avvento Western Spritz. Una sorpresa al giorno, senza fretta e con tanta voglia di ballare.",type:"wish"},
+    {icon:"🎶",title:"Il ballo sotto l'albero",text:"Il primo regalo musicale è un ballo pescato dal nostro catalogo Line Dance. Pronto a provarlo?",type:"dance"},
+    {icon:"👢",title:"Piccolo segreto da ballerino",text:"Non servono passi perfetti per regalare un sorriso. Bastano un ritmo condiviso e la voglia di riprovare.",type:"tip"},
+    {icon:"⚔️",title:"Duello sotto la neve",text:"Missione festiva: invita un amico a un Duello. Chi perde offre un immaginario biscotto allo zenzero! I punteggi restano quelli ufficiali.",type:"game",target:"btnDuel",label:"Apri Duello"},
+    {icon:"🧠",title:"Quiz dei cowboy",text:"Quale termine indica una breve sequenza aggiunta a una coreografia?",type:"quiz",choices:["Tag","Restart","Wall"],correct:0,explanation:"Esatto: un tag è una sequenza aggiuntiva. Il restart fa invece ricominciare la danza."},
+    {icon:"🎁",title:"Un regalo in musica",text:"Cerca un nuovo ballo, scopri la sua canzone e regalati qualche minuto di pratica.",type:"dance"},
+    {icon:"✨",title:"La regola d'oro",text:"Sulla pista c'è spazio per tutti: il miglior regalo è aiutare chi sta imparando un passo nuovo.",type:"tip"},
+    {icon:"🏟️",title:"Una visita all'Arena",text:"Oggi si passa dall'Arena dei Cowboy: guarda le sfide pubbliche e applaudi chi si è messo in gioco.",type:"game",target:"btnDuelArena",label:"Apri Arena"},
+    {icon:"🎵",title:"Ritmo delle feste",text:"Il calendario sceglie per te un altro ballo Line Dance dalla libreria Western Spritz.",type:"dance"},
+    {icon:"🦌",title:"Il passo della renna",text:"Mini missione: prova quattro passi laterali e inventa un inchino da Santa Cowboy. Nessun punteggio, solo divertimento!",type:"tip"},
+    {icon:"🌟",title:"La pista delle stelle",text:"Scegli qualcuno con cui non hai mai ballato e invitalo al prossimo giro. La magia comincia spesso da un sorriso.",type:"wish"},
+    {icon:"❓",title:"Quiz sotto l'agrifoglio",text:"Nel linguaggio Line Dance, che cosa significa «Restart»?",type:"quiz",choices:["Cambiare scarpe","Ricominciare la coreografia","Alzare il volume"],correct:1,explanation:"Giusto! Un restart indica che la coreografia ricomincia in un punto stabilito."},
+    {icon:"🎼",title:"Un ballo da riscoprire",text:"La tredicesima casella nasconde un altro consiglio pescato tra le schede Line Dance.",type:"dance"},
+    {icon:"🏁",title:"Sfida Aperta, spirito natalizio",text:"Lancia una Sfida Aperta agli amici. Cinque domande, tante risate e una classifica che resta quella di sempre.",type:"game",target:"btnOpenChallenge",label:"Apri Sfida Aperta"},
+    {icon:"❄️",title:"Una pausa sulla pista",text:"La pausa perfetta? Un bicchiere d'acqua, un sorriso e un nuovo giro. Anche i cowboy hanno bisogno di ricaricarsi.",type:"wish"},
+    {icon:"🤠",title:"Country Christmas Pick",text:"Un nuovo consiglio dal repertorio: ascolta prima la canzone, poi ritrova i passi.",type:"dance"},
+    {icon:"🎯",title:"Quiz dei passi",text:"Che cosa descrive la parola «Wall» nella Line Dance?",type:"quiz",choices:["La direzione di esecuzione","Un costume","Una playlist"],correct:0,explanation:"Esatto! Le «walls» indicano le direzioni/fronti in cui si balla la coreografia."},
+    {icon:"🪕",title:"Un ballo per due generazioni",text:"Oggi scegli un ballo e insegnane un passaggio a qualcuno di età diversa dalla tua: questo è il vero regalo.",type:"dance"},
+    {icon:"🎅",title:"Cowboy Christmas Cup",text:"Per gioco, prova a migliorare il tuo risultato al prossimo Duello. Nessun bonus numerico: solo la tua abilità!",type:"game",target:"btnDuel",label:"Vai al Duello"},
+    {icon:"🎶",title:"La canzone della settimana",text:"Lasciati sorprendere da una scheda del catalogo e racconta agli amici perché ti piace.",type:"dance"},
+    {icon:"❔",title:"Quiz di Natale",text:"Che cos'è un «grapevine» in una coreografia?",type:"quiz",choices:["Una sequenza di passi laterali incrociati","Un salto a due piedi","La fine del ballo"],correct:0,explanation:"Corretto! Il grapevine è un movimento laterale con passi e incroci."},
+    {icon:"💚",title:"Regalo di gruppo",text:"Inventa un saluto natalizio di squadra prima di iniziare un ballo. Più sorrisi, meno competizione.",type:"tip"},
+    {icon:"⭐",title:"La vigilia si avvicina",text:"Un ultimo suggerimento musicale del nostro catalogo per arrivare al Natale a passo di danza.",type:"dance"},
+    {icon:"🎄",title:"Buon Natale, Western Spritz!",text:"Hai raggiunto la casella finale! Che le feste portino musica, amici, belle serate e tanti nuovi balli. Merry Christmas da Western Spritz! 🤠❤️",type:"finale"}
+  ];
+  const badgeNames=[
+    "Pioniere dell'Avvento","Stella della Pista","Cowboy Gentile","Campione di Duello",
+    "Mente Country","Esploratore Musicale","Amico della Pista","Guardiano dell'Arena",
+    "Cuore in Musica","Renna Ballerina","Stella del Gruppo","Maestro del Restart",
+    "Cercatore di Ritmi","Spirito di Sfida","Pausa Magica","Country Explorer",
+    "Esperto dei Wall","Maestro di Famiglia","Santa Cowboy","Amico delle Canzoni",
+    "Passo Perfetto","Regalo di Squadra","Stella della Vigilia","Leggenda di Natale"
+  ];
+  if(messages.length!==24||badgeNames.length!==24)return;
+  const now=Date.now();
+  if(now<START.getTime()||now>=END.getTime())return;
+  const local={
+    get(key){try{return localStorage.getItem(key)}catch{return null}},
+    set(key,value){try{localStorage.setItem(key,value)}catch{}}
+  };
+  const parts=date=>{
+    const list=dateParts.formatToParts(date);
+    const number=type=>Number(list.find(part=>part.type===type)?.value||0);
+    return {year:number("year"),month:number("month"),day:number("day")};
+  };
+  const stamp=date=>{
+    const v=parts(date);
+    return String(v.year)+"-"+String(v.month).padStart(2,"0")+"-"+String(v.day).padStart(2,"0");
+  };
+  const validDate=()=>parts(new Date());
+  const unlockedUntil=()=>{
+    const current=validDate();
+    if(current.year<YEAR||(current.year===YEAR&&current.month<12))return 0;
+    if(current.year>YEAR||(current.year===YEAR&&current.month>12))return 24;
+    return Math.min(24,current.day);
+  };
+  const currentDoor=()=>{
+    const current=validDate();
+    return current.year===YEAR&&current.month===12&&current.day<=24?current.day:0;
+  };
+  const seenKey=()=>PREFIX+"popup_seen_"+stamp(new Date());
+  const normalizeOpened=value=>{
+    let raw=[];
+    try{raw=JSON.parse(value||"[]")}catch{}
+    return Array.isArray(raw)?[...new Set(raw.map(Number).filter(i=>Number.isInteger(i)&&i>=1&&i<=24))].sort((a,b)=>a-b):[];
+  };
+  let opened=normalizeOpened(local.get(STORAGE_OPEN));
+  let soundEnabled=local.get(STORAGE_SOUND)!=="off";
+  let snowEnabled=local.get(STORAGE_SNOW)!=="off";
+  let sound=null,soundTimer=null;
+  let songs=null,fetchSongs=null;
+  let lastAutoDay="",isVisible=false;
+  let lastFocused=null;
+  const reducedMotion=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.body.classList.add("ws-holiday");
+
+  function bell(){
+    if(!soundEnabled)return;
+    try{
+      if(!sound){
+        sound=new Audio("./assets/audio/jingle-bells.mp3");
+        sound.preload="none";
+        sound.volume=.32;
+      }
+      clearTimeout(soundTimer);
+      sound.pause();
+      sound.currentTime=0;
+      const playback=sound.play();
+      if(playback?.catch)playback.catch(()=>{});
+      soundTimer=setTimeout(()=>{try{sound.pause();sound.currentTime=0}catch{}},3800);
+    }catch{}
+  }
+  function make(tag,cls="",text=""){
+    const el=document.createElement(tag);
+    if(cls)el.className=cls;
+    if(text)el.textContent=text;
+    return el;
+  }
+  function renderSnow(){
+    let container=$("wsHolidaySnow");
+    if(!container){container=make("div");container.id="wsHolidaySnow";container.setAttribute("aria-hidden","true");document.body.appendChild(container);}
+    container.replaceChildren();
+    if(!snowEnabled||reducedMotion)return;
+    const glyphs=["❄","✧","·","❅"];
+    for(let i=0;i<24;i++){
+      const particle=make("span","ws-snowflake",glyphs[i%glyphs.length]);
+      const settings={
+        "--x":(Math.random()*99).toFixed(1)+"%",
+        "--size":(8+Math.random()*13).toFixed(0)+"px",
+        "--opacity":(.23+Math.random()*.49).toFixed(2),
+        "--duration":(10+Math.random()*16).toFixed(1)+"s",
+        "--delay":(-Math.random()*24).toFixed(1)+"s",
+        "--drift":(Math.random()*160-80).toFixed(0)+"px"
+      };
+      Object.entries(settings).forEach(([key,value])=>particle.style.setProperty(key,value));
+      container.appendChild(particle);
+    }
+  }
+  function addStrip(){
+    const hero=document.querySelector("header.hero");
+    if(!hero||$("wsHolidayStrip"))return;
+    const bar=make("div");
+    bar.id="wsHolidayStrip";
+    const copy=make("div","ws-holiday-strap","🎄 Western Spritz · Holiday Edition");
+    const line=make("small","",unlockedUntil()===0?"Il Calendario dell'Avvento comincia il 1° dicembre!":"24 sorprese da scoprire, una casella alla volta");
+    copy.append(line);
+    const btn=make("button","","🎁 Calendario");
+    btn.id="wsHolidayOpen";
+    btn.type="button";
+    btn.addEventListener("click",()=>openCalendar());
+    bar.append(copy,btn);
+    hero.insertBefore(bar,hero.firstChild);
+  }
+  const modal=make("div");
+  modal.id="wsHolidayModal";
+  modal.hidden=true;
+  modal.setAttribute("role","dialog");
+  modal.setAttribute("aria-modal","true");
+  modal.setAttribute("aria-labelledby","wsHolidayHeading");
+  const board=make("div","ws-holiday-board");
+  const header=make("div","ws-holiday-top");
+  const titleBox=make("div");
+  titleBox.append(
+    make("div","ws-holiday-overline","✦ WESTERN SPRITZ · CHRISTMAS 2026 ✦"),
+    make("h2","ws-holiday-heading","🎁 Calendario dell'Avvento"),
+    make("p","ws-holiday-intro","24 porticine, un pizzico di musica country e una piccola sorpresa ogni giorno. Le caselle già sbloccate restano disponibili.")
+  );
+  titleBox.querySelector("h2").id="wsHolidayHeading";
+  const closeButton=make("button","ws-holiday-close","✕ Chiudi");
+  closeButton.type="button";
+  closeButton.addEventListener("click",closeCalendar);
+  header.append(titleBox,closeButton);
+  const progressTitle=make("div","ws-holiday-progress");
+  const progressLabel=make("span","", "La tua collezione di stelle");
+  const progressCount=make("strong","", "0 / 24 🎖️");
+  progressTitle.append(progressLabel,progressCount);
+  const track=make("div","ws-holiday-track");
+  const fill=make("span");track.append(fill);
+  const grid=make("div","ws-holiday-calendar");
+  grid.setAttribute("aria-label","Calendario con ventiquattro caselle");
+  const gift=make("section","ws-holiday-gift");
+  gift.id="wsHolidayGift";
+  gift.hidden=true;
+  gift.setAttribute("aria-live","polite");
+  const footer=make("div","ws-holiday-bottom");
+  const toggles=make("div","ws-holiday-options");
+  const snowButton=make("button","ws-holiday-option");
+  snowButton.type="button";
+  const soundButton=make("button","ws-holiday-option");
+  soundButton.type="button";
+  const note=make("div","ws-holiday-note","Le stelle sono ricordi sul tuo browser, non punti dei giochi. Le classifiche rimangono invariate.");
+  toggles.append(soundButton,snowButton);
+  footer.append(toggles,note);
+  board.append(header,progressTitle,track,grid,gift,footer);
+  modal.appendChild(board);
+  document.body.appendChild(modal);
+  modal.addEventListener("click",event=>{if(event.target===modal)closeCalendar()});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&isVisible)closeCalendar()});
+
+  function syncOptions(){
+    soundButton.textContent=soundEnabled?"🔔 Suoni ON":"🔕 Suoni OFF";
+    snowButton.textContent=snowEnabled?"❄️ Neve ON":"❄️ Neve OFF";
+    soundButton.setAttribute("aria-pressed",String(soundEnabled));
+    snowButton.setAttribute("aria-pressed",String(snowEnabled));
+  }
+  soundButton.addEventListener("click",()=>{
+    soundEnabled=!soundEnabled;
+    local.set(STORAGE_SOUND,soundEnabled?"on":"off");
+    if(!soundEnabled&&sound){try{sound.pause()}catch{}}
+    syncOptions();
+    if(soundEnabled)bell();
+  });
+  snowButton.addEventListener("click",()=>{
+    snowEnabled=!snowEnabled;local.set(STORAGE_SNOW,snowEnabled?"on":"off");
+    syncOptions();renderSnow();
+  });
+  function showProgress(){
+    progressCount.textContent=opened.length+" / 24 🎖️";
+    track.style.setProperty("--progress",(opened.length/24*100).toFixed(1)+"%");
+  }
+  function renderDoors(){
+    grid.replaceChildren();
+    const max=unlockedUntil(),today=currentDoor();
+    for(let i=1;i<=24;i++){
+      const unlocked=i<=max;
+      const wasOpened=opened.includes(i);
+      const day=messages[i-1];
+      const button=make("button","ws-holiday-door");
+      button.type="button";button.dataset.day=String(i);
+      if(!unlocked)button.classList.add("is-locked");
+      if(wasOpened)button.classList.add("is-opened");
+      if(today===i)button.classList.add("is-today");
+      button.disabled=!unlocked;
+      button.setAttribute("aria-label",unlocked
+        ? "Apri casella "+i+(wasOpened?", sorpresa già scoperta":"")
+        : "Casella "+i+" bloccata fino al "+i+" dicembre");
+      button.setAttribute("aria-pressed",String(wasOpened));
+      button.append(make("span","num",wasOpened?day.icon:String(i)),
+        make("span","symbol",wasOpened?String(i)+" dic":(unlocked?"🎁":"🔒")));
+      if(unlocked)button.addEventListener("click",()=>openDoor(i));
+      grid.appendChild(button);
+    }
+    showProgress();
+  }
+  function clearGift(){
+    gift.replaceChildren();
+    gift.hidden=false;
+  }
+  function giftButton(text,onClick,cls=""){
+    const button=make("button",cls,text);
+    button.type="button";
+    button.addEventListener("click",onClick);
+    return button;
+  }
+  async function loadSongs(){
+    if(songs)return songs;
+    if(fetchSongs)return fetchSongs;
+    fetchSongs=(async()=>{
+      try{
+        const res=await fetch("./data/songs.json",{cache:"no-store"});
+        if(!res.ok)throw Error("catalogo non disponibile");
+        const list=await res.json();
+        songs=Array.isArray(list)?list.filter(item=>
+          item&&Number(item.year)!==10&&
+          item.danceTitle&&item.songTitle&&
+          !/FUN WITH ASIA/i.test(String(item.danceTitle))):[];
+      }catch{songs=[]}
+      return songs;
+    })();
+    return fetchSongs;
+  }
+  function selectDance(song){
+    closeCalendar();
+    const field=$("fDance");
+    const course=$("courseLine");
+    if(course)course.click();
+    if(field){
+      field.value=String(song.danceTitle||"");
+      field.dispatchEvent(new Event("input",{bubbles:true}));
+      field.focus();
+    }
+    if(window.WSLineAccess?.isAuthenticated()!==true)window.WSLineAccess?.requireAccess();
+    window.scrollTo?.({top:0,behavior:reducedMotion?"instant":"smooth"});
+  }
+  async function populateDance(day,container) {
+    const target=make("p","","Cerco un ballo del catalogo…");
+    container.append(target);
+    const list=await loadSongs();
+    if(!container.isConnected||Number(gift.dataset.day)!==day)return;
+    if(!list.length){
+      target.textContent="Il suggerimento musicale non è disponibile adesso. Puoi comunque scegliere una canzone dalla libreria!";
+      return;
+    }
+    const song=list[((day*13)+7)%list.length];
+    target.textContent="🎵 "+String(song.danceTitle)+" — "+String(song.singerName||"")+" · "+String(song.songTitle);
+    const actions=make("div","ws-holiday-gift-actions");
+    actions.append(giftButton("👢 Trova questo ballo",()=>selectDance(song)));
+    container.append(actions);
+  }
+  function populateQuiz(day,data,container){
+    const actions=make("div","ws-holiday-gift-actions");
+    const result=make("div","ws-holiday-quiz-result","");
+    const options=data.choices.map((answer,i)=>giftButton(answer,()=>{
+      options.forEach(b=>b.disabled=true);
+      result.textContent=i===data.correct
+        ?"✅ Risposta giusta! "+data.explanation
+        :"🌟 Buon tentativo! "+data.explanation;
+    },"ws-answer"));
+    actions.append(...options);
+    container.append(actions,result);
+  }
+  function openDoor(day){
+    if(!Number.isInteger(day)||day<1||day>unlockedUntil())return;
+    const data=messages[day-1];
+    if(!opened.includes(day)){
+      opened.push(day);opened.sort((a,b)=>a-b);
+      local.set(STORAGE_OPEN,JSON.stringify(opened));
+    }
+    bell();
+    renderDoors();
+    clearGift();
+    gift.dataset.day=String(day);
+    gift.append(make("div","ws-holiday-gift-icon",data.icon),
+      make("h4","",day+" dicembre · "+data.title),
+      make("p","",data.text));
+    if(data.type==="dance")populateDance(day,gift);
+    if(data.type==="quiz")populateQuiz(day,data,gift);
+    if(data.type==="game"){
+      const actions=make("div","ws-holiday-gift-actions");
+      actions.append(giftButton("🎄 "+data.label,()=>{
+        closeCalendar();
+        $(data.target)?.click();
+      }));
+      gift.append(actions);
+    }
+    if(data.type==="finale"){
+      gift.append(make("p","","🎉 Grazie per aver fatto parte di questa avventura. La pista è più bella quando la condividiamo!"));
+    }
+    gift.append(make("div","ws-holiday-gift-badge","🏅 Badge sbloccato: "+badgeNames[day-1]));
+    if(!reducedMotion)gift.scrollIntoView?.({behavior:"smooth",block:"nearest"});
+  }
+  function openCalendar({auto=false}={}){
+    if(isVisible)return;
+    if(auto){
+      const key=seenKey();
+      if(local.get(key)==="1"||lastAutoDay===key)return;
+      lastAutoDay=key;local.set(key,"1");
+    }
+    lastFocused=document.activeElement;
+    isVisible=true;
+    renderDoors();syncOptions();
+    gift.hidden=true;
+    modal.hidden=false;
+    closeButton.focus();
+  }
+  function closeCalendar(){
+    if(!isVisible)return;
+    isVisible=false;modal.hidden=true;gift.hidden=true;
+    if(lastFocused?.isConnected&&typeof lastFocused.focus==="function")lastFocused.focus();
+  }
+  function scheduleDailyWelcome(){
+    if(local.get(seenKey())==="1")return;
+    if(!document.body.classList.contains("ws-started"))return;
+    // Let the original app and splash finish before showing the Advent.
+    setTimeout(()=>{if(document.body.classList.contains("ws-started"))openCalendar({auto:true})},650);
+  }
+  function watchSplash(){
+    if(document.body.classList.contains("ws-started")){scheduleDailyWelcome();return;}
+    const observer=new MutationObserver(()=>{
+      if(document.body.classList.contains("ws-started")){
+        observer.disconnect();
+        scheduleDailyWelcome();
+      }
+    });
+    observer.observe(document.body,{attributes:true,attributeFilter:["class"]});
+    $("startApp")?.addEventListener("click",()=>setTimeout(scheduleDailyWelcome,1000),{once:true});
+  }
+  renderSnow();
+  addStrip();
+  syncOptions();
+  watchSplash();
+  // In an app left open through midnight, unlock the new day's door.
+  let observedDate=stamp(new Date());
+  setInterval(()=>{
+    const next=stamp(new Date());
+    if(next===observedDate)return;
+    observedDate=next;
+    if(isVisible)renderDoors();
+    const line=$("wsHolidayStrip")?.querySelector("small");
+    if(line)line.textContent=unlockedUntil()===0
+      ?"Il Calendario dell'Avvento comincia il 1° dicembre!"
+      :"24 sorprese da scoprire, una casella alla volta";
+  },60000);
+  window.WSHoliday={open:()=>openCalendar(),getState:()=>({
+    currentDate:stamp(new Date()),availableDoors:unlockedUntil(),
+    opened:opened.slice(),sounds:soundEnabled,snow:snowEnabled
+  })};
+})();
