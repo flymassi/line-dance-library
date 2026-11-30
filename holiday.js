@@ -85,6 +85,7 @@
   let sound=null,soundTimer=null;
   let songs=null,fetchSongs=null;
   let lastAutoDay="",isVisible=false;
+  let adminPreview=false,previewSelectedDay=0;
   let lastFocused=null;
   const reducedMotion=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.body.classList.add("ws-holiday");
@@ -177,6 +178,18 @@
   gift.id="wsHolidayGift";
   gift.hidden=true;
   gift.setAttribute("aria-live","polite");
+  // Only an authenticated Catalano administrator sees the inspection
+  // controls. This is a read-only preview: it never unlocks doors for users.
+  const adminBar=make("div","ws-holiday-adminbar");
+  adminBar.hidden=true;
+  const adminPreviewButton=make("button","ws-holiday-admin-toggle","👑 Anteprima admin · 24 caselle");
+  adminPreviewButton.type="button";
+  adminPreviewButton.setAttribute("aria-pressed","false");
+  const adminCopyButton=make("button","ws-holiday-admin-copy","📋 Copia tutte le sorprese");
+  adminCopyButton.type="button";
+  const adminStatus=make("p","ws-holiday-admin-status","Controlla le caselle in anteprima senza alterare progressi o date di sblocco.");
+  adminStatus.setAttribute("aria-live","polite");
+  adminBar.append(adminPreviewButton,adminCopyButton,adminStatus);
   const footer=make("div","ws-holiday-bottom");
   const toggles=make("div","ws-holiday-options");
   const snowButton=make("button","ws-holiday-option");
@@ -186,7 +199,7 @@
   const note=make("div","ws-holiday-note","Le stelle sono ricordi sul tuo browser, non punti dei giochi. Le classifiche rimangono invariate.");
   toggles.append(soundButton,snowButton);
   footer.append(toggles,note);
-  board.append(header,progressTitle,track,grid,gift,footer);
+  board.append(header,adminBar,progressTitle,track,grid,gift,footer);
   modal.appendChild(board);
   document.body.appendChild(modal);
   modal.addEventListener("click",event=>{if(event.target===modal)closeCalendar()});
@@ -209,13 +222,75 @@
     snowEnabled=!snowEnabled;local.set(STORAGE_SNOW,snowEnabled?"on":"off");
     syncOptions();renderSnow();
   });
+  function adminAllowed(){
+    return window.WSCatalanoSession?.isAdmin?.()===true;
+  }
+  async function copyText(text){
+    if(navigator.clipboard?.writeText){
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+    // Fallback for older browsers/PWA environments.
+    window.prompt("Seleziona e copia il testo:",text);
+    return true;
+  }
+  function formatGiftForReview(day){
+    const item=messages[day-1];
+    const result=[
+      "CASELLA "+day+" DICEMBRE",
+      "Titolo: "+item.title,
+      "Testo: "+item.text,
+      "Badge: "+badgeNames[day-1],
+      "Tipo: "+item.type
+    ];
+    if(item.type==="quiz"){
+      result.push("Risposte: "+item.choices.join(" | "));
+      result.push("Risposta corretta: "+item.choices[item.correct]);
+      result.push("Spiegazione: "+item.explanation);
+    }
+    if(item.type==="game")result.push("Pulsante: "+item.label);
+    if(item.type==="dance")result.push("Ballo: scelto automaticamente dal catalogo aggiornato");
+    return result.join("\n");
+  }
+  function syncAdminControls(){
+    const allowed=adminAllowed();
+    if(!allowed&&adminPreview){adminPreview=false;previewSelectedDay=0;gift.hidden=true;renderDoors();}
+    adminBar.hidden=!allowed;
+    adminPreviewButton.textContent=adminPreview?"🔓 Termina anteprima":"👑 Anteprima admin · 24 caselle";
+    adminPreviewButton.setAttribute("aria-pressed",String(adminPreview));
+    adminStatus.textContent=adminPreview
+      ?"👑 Solo anteprima: tutte le caselle sono consultabili; nulla viene registrato o sbloccato per i visitatori."
+      :"Visualizza tutti i 24 contenuti senza aspettare dicembre. Puoi copiarli e chiedere una modifica.";
+  }
+  adminPreviewButton.addEventListener("click",()=>{
+    if(!adminAllowed())return;
+    adminPreview=!adminPreview;
+    previewSelectedDay=0;
+    gift.hidden=true;
+    syncAdminControls();
+    renderDoors();
+  });
+  adminCopyButton.addEventListener("click",async()=>{
+    if(!adminAllowed())return;
+    adminCopyButton.disabled=true;
+    try{
+      const text=messages.map((_,i)=>formatGiftForReview(i+1)).join("\n\n---\n\n");
+      await copyText(text);
+      adminStatus.textContent="✅ Contenuto delle 24 caselle copiato. Incollalo per proporti le modifiche.";
+    }catch{
+      adminStatus.textContent="⚠️ Copia non riuscita. Riprova o apri le caselle singolarmente.";
+    }finally{
+      adminCopyButton.disabled=false;
+    }
+  });
   function showProgress(){
     progressCount.textContent=opened.length+" / 24 🎖️";
     track.style.setProperty("--progress",(opened.length/24*100).toFixed(1)+"%");
   }
   function renderDoors(){
     grid.replaceChildren();
-    const max=unlockedUntil(),today=currentDoor();
+    const previewActive=adminPreview&&adminAllowed();
+    const max=previewActive?24:unlockedUntil(),today=currentDoor();
     for(let i=1;i<=24;i++){
       const unlocked=i<=max;
       const wasOpened=opened.includes(i);
@@ -224,14 +299,18 @@
       button.type="button";button.dataset.day=String(i);
       if(!unlocked)button.classList.add("is-locked");
       if(wasOpened)button.classList.add("is-opened");
-      if(today===i)button.classList.add("is-today");
+      if(today===i&&!previewActive)button.classList.add("is-today");
+      if(previewActive)button.classList.add("is-admin-preview");
+      if(previewActive&&previewSelectedDay===i)button.classList.add("is-preview-selected");
       button.disabled=!unlocked;
-      button.setAttribute("aria-label",unlocked
-        ? "Apri casella "+i+(wasOpened?", sorpresa già scoperta":"")
-        : "Casella "+i+" bloccata fino al "+i+" dicembre");
-      button.setAttribute("aria-pressed",String(wasOpened));
-      button.append(make("span","num",wasOpened?day.icon:String(i)),
-        make("span","symbol",wasOpened?String(i)+" dic":(unlocked?"🎁":"🔒")));
+      button.setAttribute("aria-label",previewActive
+        ? "Anteprima amministratore, casella "+i
+        : unlocked
+          ? "Apri casella "+i+(wasOpened?", sorpresa già scoperta":"")
+          : "Casella "+i+" bloccata fino al "+i+" dicembre");
+      button.setAttribute("aria-pressed",String(previewActive?previewSelectedDay===i:wasOpened));
+      button.append(make("span","num",wasOpened&&!previewActive?day.icon:String(i)),
+        make("span","symbol",previewActive?"👁️ anteprima":wasOpened?String(i)+" dic":(unlocked?"🎁":"🔒")));
       if(unlocked)button.addEventListener("click",()=>openDoor(i));
       grid.appendChild(button);
     }
@@ -305,16 +384,22 @@
     container.append(actions,result);
   }
   function openDoor(day){
-    if(!Number.isInteger(day)||day<1||day>unlockedUntil())return;
+    const previewActive=adminPreview&&adminAllowed();
+    if(!Number.isInteger(day)||day<1||day>(previewActive?24:unlockedUntil()))return;
     const data=messages[day-1];
-    if(!opened.includes(day)){
+    if(previewActive){
+      previewSelectedDay=day;
+    }else if(!opened.includes(day)){
       opened.push(day);opened.sort((a,b)=>a-b);
       local.set(STORAGE_OPEN,JSON.stringify(opened));
     }
-    bell();
+    if(!previewActive)bell();
     renderDoors();
     clearGift();
     gift.dataset.day=String(day);
+    if(previewActive){
+      gift.append(make("p","ws-holiday-preview-note","👑 Anteprima amministratore: questa apertura non viene conteggiata e non modifica i calendari degli utenti."));
+    }
     gift.append(make("div","ws-holiday-gift-icon",data.icon),
       make("h4","",day+" dicembre · "+data.title),
       make("p","",data.text));
@@ -331,7 +416,19 @@
     if(data.type==="finale"){
       gift.append(make("p","","🎉 Grazie per aver fatto parte di questa avventura. La pista è più bella quando la condividiamo!"));
     }
-    gift.append(make("div","ws-holiday-gift-badge","🏅 Badge sbloccato: "+badgeNames[day-1]));
+    gift.append(make("div","ws-holiday-gift-badge",
+      (previewActive?"🏅 Badge previsto: ":"🏅 Badge sbloccato: ")+badgeNames[day-1]));
+    if(previewActive){
+      const review=make("div","ws-holiday-gift-actions");
+      const copy=giftButton("📋 Copia questa casella",async()=>{
+        try{
+          await copyText(formatGiftForReview(day));
+          copy.textContent="✅ Testo copiato";
+        }catch{copy.textContent="⚠️ Copia non riuscita";}
+      });
+      review.append(copy);
+      gift.append(review);
+    }
     if(!reducedMotion)gift.scrollIntoView?.({behavior:"smooth",block:"nearest"});
   }
   function openCalendar({auto=false}={}){
@@ -343,7 +440,7 @@
     }
     lastFocused=document.activeElement;
     isVisible=true;
-    renderDoors();syncOptions();
+    syncAdminControls();renderDoors();syncOptions();
     gift.hidden=true;
     modal.hidden=false;
     closeButton.focus();
@@ -351,6 +448,7 @@
   function closeCalendar(){
     if(!isVisible)return;
     isVisible=false;modal.hidden=true;gift.hidden=true;
+    adminPreview=false;previewSelectedDay=0;
     if(lastFocused?.isConnected&&typeof lastFocused.focus==="function")lastFocused.focus();
   }
   function scheduleDailyWelcome(){
@@ -377,6 +475,7 @@
   // In an app left open through midnight, unlock the new day's door.
   let observedDate=stamp(new Date());
   setInterval(()=>{
+    if(isVisible)syncAdminControls();
     const next=stamp(new Date());
     if(next===observedDate)return;
     observedDate=next;
