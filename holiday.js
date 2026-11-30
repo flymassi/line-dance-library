@@ -48,7 +48,16 @@
   ];
   if(messages.length!==24||badgeNames.length!==24)return;
   const now=Date.now();
-  if(now<START.getTime()||now>=END.getTime())return;
+  if(now<START.getTime()||now>=END.getTime()){
+    // Keep the normal intro after the festive period (or before it starts).
+    const intro=document.getElementById("introMusic");
+    const introSource=intro?.querySelector("source");
+    if(introSource){
+      introSource.src="./assets/audio/some_people.mp3";
+      intro.load();
+    }
+    return;
+  }
   const local={
     get(key){try{return localStorage.getItem(key)}catch{return null}},
     set(key,value){try{localStorage.setItem(key,value)}catch{}}
@@ -117,12 +126,13 @@
     if(!container){container=make("div");container.id="wsHolidaySnow";container.setAttribute("aria-hidden","true");document.body.appendChild(container);}
     container.replaceChildren();
     if(!snowEnabled||reducedMotion)return;
-    const glyphs=["❄","✧","·","❅"];
-    for(let i=0;i<24;i++){
-      const particle=make("span","ws-snowflake",glyphs[i%glyphs.length]);
+    const glyphs=["❄️","🎅🏻","☃️","❅","🎁"];
+    for(let i=0;i<60;i++){
+      const glyph=glyphs[i%glyphs.length];
+      const particle=make("span","ws-snowflake",glyph);
       const settings={
         "--x":(Math.random()*99).toFixed(1)+"%",
-        "--size":(8+Math.random()*13).toFixed(0)+"px",
+        "--size":(glyph==="🎅🏻"||glyph==="🎁"?17+Math.random()*14:9+Math.random()*14).toFixed(0)+"px",
         "--opacity":(.23+Math.random()*.49).toFixed(2),
         "--duration":(10+Math.random()*16).toFixed(1)+"s",
         "--delay":(-Math.random()*24).toFixed(1)+"s",
