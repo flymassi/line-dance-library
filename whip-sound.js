@@ -1,6 +1,7 @@
-/* Western Spritz — click FX: frusta on songs, dances and game buttons. */
+/* Western Spritz — song/game click FX: festive Ho Ho Ho during the Christmas edition. */
 (() => {
   const SOUND_URL = "./assets/audio/frusta.mp3";
+  const HOLIDAY_SOUND_URL = "./assets/audio/ho-ho-ho.mp3";
   const TARGETS = [
     '[data-open="dance"]',
     '[data-open="song"]',
@@ -11,6 +12,7 @@
     '#ocModal button'
   ].join(', ');
   let whip = null;
+  let loadedSoundUrl = "";
   let lastPlay = 0;
 
   function playWhip() {
@@ -19,8 +21,12 @@
     if (now - lastPlay < 90) return;
     lastPlay = now;
     try {
-      if (!whip) {
-        whip = new Audio(SOUND_URL);
+      const selectedSoundUrl = document.body.classList.contains("ws-holiday")
+        ? HOLIDAY_SOUND_URL : SOUND_URL;
+      if (!whip || loadedSoundUrl !== selectedSoundUrl) {
+        if (whip) whip.pause();
+        whip = new Audio(selectedSoundUrl);
+        loadedSoundUrl = selectedSoundUrl;
         whip.preload = 'auto';
         whip.volume = 0.85;
       }
