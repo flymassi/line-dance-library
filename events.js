@@ -188,6 +188,7 @@
     if(item.label)copy.append(el("span","ws-events-label",item.label));
     const actions=el("div","ws-events-card-actions");
     actions.append(button("🔔 Ricordamelo","ws-events-remind",()=>downloadICS(item)));
+    actions.append(button("📤 Condividi","ws-events-remind",()=>shareEvent(item)));
     card.append(daybox,copy,actions);
     return card;
   }
@@ -277,6 +278,17 @@
   }
   function icsStamp(day,time){
     return (day+"T"+time+":00").replace(/[-:]/g,"");
+  }
+  function shareEvent(item){
+    const text="🤠 Western Spirit · "+item.title+"\n"
+      +readableDate(item.date)+" · "+item.start+(item.end?"–"+item.end:" in poi")
+      +"\n📍 "+item.venue+(item.notes?"\n"+item.notes:"")
+      +"\n📅 Programma: https://western-spritz.vercel.app";
+    if(navigator.share){
+      navigator.share({title:"Western Spirit · "+item.venue,text}).catch(()=>{});
+      return;
+    }
+    window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener,noreferrer");
   }
   function downloadICS(item){
     const start=icsStamp(item.date,item.start);
