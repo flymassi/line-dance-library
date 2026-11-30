@@ -453,9 +453,10 @@
     syncAdminControls();renderDoors();syncOptions();
     gift.hidden=true;
     modal.hidden=false;
-    // Ring when the calendar opens, including its daily automatic welcome.
-    // This also runs in the same user gesture as a manual calendar click.
-    if(soundEnabled){
+    // The splash button owns the intro jingle. Never interrupt it when
+    // Advent opens automatically after "Avvia". Keep the calendar jingle
+    // for deliberate/manual openings and the individual doors.
+    if(soundEnabled && !auto){
       try{$("introMusic")?.pause()}catch{}
       bell();
     }
