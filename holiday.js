@@ -443,6 +443,12 @@
     syncAdminControls();renderDoors();syncOptions();
     gift.hidden=true;
     modal.hidden=false;
+    // Ring when the calendar opens, including its daily automatic welcome.
+    // This also runs in the same user gesture as a manual calendar click.
+    if(soundEnabled){
+      try{$("introMusic")?.pause()}catch{}
+      bell();
+    }
     closeButton.focus();
   }
   function closeCalendar(){
@@ -466,7 +472,16 @@
       }
     });
     observer.observe(document.body,{attributes:true,attributeFilter:["class"]});
-    $("startApp")?.addEventListener("click",()=>setTimeout(scheduleDailyWelcome,1000),{once:true});
+    // Start the daily calendar directly from the user's "Avvia" gesture.
+    // Browsers (particularly iOS) may block a jingle started only in a
+    // delayed timer, even if the splash was opened by a tap.
+    $("startApp")?.addEventListener("click",()=>{
+      if(document.body.classList.contains("ws-started")){
+        openCalendar({auto:true});
+      }else{
+        setTimeout(scheduleDailyWelcome,250);
+      }
+    },{once:true});
   }
   renderSnow();
   addStrip();
