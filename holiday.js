@@ -89,7 +89,7 @@
     return Array.isArray(raw)?[...new Set(raw.map(Number).filter(i=>Number.isInteger(i)&&i>=1&&i<=24))].sort((a,b)=>a-b):[];
   };
   let opened=normalizeOpened(local.get(STORAGE_OPEN)); // Historical view state only; NEVER a badge.
-  let earnedDays=[],earnedVisible=false,earnedUser="",badgesLoaded=false;
+  let earnedDays=[],earnedVisible=false,earnedUser="",badgesLoaded=false,badgeRevision=0;
   let rankingOpen=false,rankingBusy=false;
   let soundEnabled=local.get(STORAGE_SOUND)!=="off";
   let snowEnabled=local.get(STORAGE_SNOW)!=="off";
@@ -332,10 +332,10 @@
       showProgress();renderDoors();
       return false;
     }
-    const username=badgeSession().getUsername();
+    const username=badgeSession().getUsername(),revision=badgeRevision;
     try{
       const data=await badgeRequest("advent-status");
-      if(!data.ok||!hasBadgeAccess()||badgeSession().getUsername()!==username)return false;
+      if(!data.ok||revision!==badgeRevision||!hasBadgeAccess()||badgeSession().getUsername()!==username)return false;
       earnedDays=Array.isArray(data.days)?data.days.filter(n=>Number.isInteger(n)&&n>=1&&n<=24):[];
       earnedVisible=data.visible===true;earnedUser=data.user||username;
       badgesLoaded=true;
@@ -408,6 +408,7 @@
     try{
       const data=await badgeRequest("advent-visibility",{visible:!earnedVisible});
       if(!data.ok)throw Error(data.error||"Impossibile cambiare visibilità.");
+      badgeRevision++;
       earnedVisible=data.visible===true;
       earnedDays=Array.isArray(data.days)?data.days:earnedDays;
       earnedUser=data.user||earnedUser;
@@ -443,6 +444,7 @@
     try{
       const data=await badgeRequest("advent-claim",{day});
       if(data.ok){
+        badgeRevision++;
         earnedDays=Array.isArray(data.days)?data.days:earnedDays;
         earnedVisible=data.visible===true;
         earnedUser=data.user||earnedUser;
