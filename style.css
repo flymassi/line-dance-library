@@ -611,7 +611,7 @@ article.card.card-casetta-watermark .card-watermark-img{
   width:min(76%, 570px);
   height:95%;
   object-fit:contain;
-  opacity:.50;
+  opacity:.70;
   filter:contrast(1.12) brightness(1.10);
 }
 article.card.card-casetta-watermark .title,
