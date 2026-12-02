@@ -603,6 +603,25 @@ article.card:hover{
   z-index:2;
 }
 
+/* Solo scheda #88 / 4° anno: immagine della Casetta, tenue ma riconoscibile. */
+article.card.card-casetta-watermark{
+  overflow:hidden;
+}
+article.card.card-casetta-watermark .card-watermark-img{
+  width:min(76%, 570px);
+  height:95%;
+  object-fit:contain;
+  opacity:.30;
+  filter:contrast(1.12) brightness(1.10);
+}
+article.card.card-casetta-watermark .title,
+article.card.card-casetta-watermark .meta{
+  position:relative;
+  z-index:2;
+  text-shadow:0 2px 6px rgba(0,0,0,.92);
+}
+
+
 
 .card-row{
   display:flex;
