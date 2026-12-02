@@ -78,7 +78,7 @@
     if(timer)clearTimeout(timer);
     timer=setTimeout(()=>{
       if(!authenticated)return;
-      // Eight-hour sessions still expire; renewal is automatic only on the
+      // Sessions still expire; renewal is automatic only on the
       // authorized device. Do not count idle background tabs as new visits.
       if(!document.hidden) {
         refresh();
