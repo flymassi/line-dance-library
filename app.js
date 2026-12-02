@@ -175,6 +175,11 @@ function hasSweatDustBg(s){
 function getCardWatermark(s){
   const title = String(s?.danceTitle || '').toUpperCase().trim();
 
+  // La Casetta: only card #88 of fourth-year Line Dance.
+  if (Number(s?.year) === 4 && Number(s?.songNumber) === 88) {
+    return './assets/images/la_casetta.png';
+  }
+
   if (title === 'UNITED COUNTRIES 2026 - TIME KILLER') {
     return './assets/images/logo_united_countries.png';
   }
@@ -332,7 +337,7 @@ const sweatBg = hasSweatDustBg(s);
 
 
     return `
-     <article class="card ${sweatBg ? 'card-sweat-bg' : ''} ${cardWatermark ? 'card-event-watermark' : ''}">
+     <article class="card ${sweatBg ? 'card-sweat-bg' : ''} ${cardWatermark ? 'card-event-watermark' : ''} ${Number(s.year) === 4 && Number(s.songNumber) === 88 ? 'card-casetta-watermark' : ''}">
         ${cardWatermark ? `<img class="card-watermark-img" src="${cardWatermark}" alt="" aria-hidden="true" loading="lazy" />` : ''}
         <div class="card-row">
           <img class="cover" src="${cover}" alt="cover" loading="lazy" />
