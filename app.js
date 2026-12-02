@@ -285,7 +285,9 @@ function render(){
 
   elCards.innerHTML = rows.map(s=>{
     const vid = getYouTubeId(s.songUrl || s.danceVideoUrl);
-    const cover = vid ? `https://img.youtube.com/vi/${vid}/0.jpg` : './assets/images/icon.png';
+const cover = (Number(s.year) === 4 && Number(s.songNumber) === 88)
+  ? './assets/images/andrea_la_casetta.png'
+  : (vid ? `https://img.youtube.com/vi/${vid}/0.jpg` : './assets/images/icon.png');
     const inPl  = playlistKeys.has(`${s.year}-${s.songNumber}`);
     const featured = isFeaturedSong(s);
 const sweatBg = hasSweatDustBg(s);
