@@ -196,15 +196,13 @@
   rankingPanel.hidden=true;
   const rankingHeading=make("h3","","🏆 Classifica dell'Avvento");
   const rankingDescription=make("p","",
-    "Contano esclusivamente i badge ottenuti nel giorno previsto (ora di Roma). Sono visibili solo gli username di chi sceglie di partecipare.");
+    "Contano esclusivamente i badge ottenuti nel giorno previsto (ora di Roma). La classifica include automaticamente gli utenti che hanno aperto il calendario effettuando l’accesso e chi ha già conquistato badge.");
   const rankingMine=make("p","ws-holiday-ranking-mine","");
   const rankingList=make("div","ws-holiday-ranking-list");
   const rankingActions=make("div","ws-holiday-ranking-actions");
-  const rankingJoin=make("button","ws-holiday-ranking-join","🏅 Partecipa alla classifica");
-  rankingJoin.type="button";
   const rankingRefresh=make("button","ws-holiday-ranking-refresh","↻ Aggiorna");
   rankingRefresh.type="button";
-  rankingActions.append(rankingJoin,rankingRefresh);
+  rankingActions.append(rankingRefresh);
   rankingPanel.append(rankingHeading,rankingDescription,rankingMine,rankingList,rankingActions);
   // Only an authenticated Catalano administrator sees the inspection
   // controls. This is a read-only preview: it never unlocks doors for users.
@@ -225,7 +223,7 @@
   const soundButton=make("button","ws-holiday-option");
   soundButton.type="button";
   const note=make("div","ws-holiday-note",
-    "I badge sono certificati dal server: una casella aperta in ritardo resta consultabile, ma non dà il premio. La classifica è facoltativa e separata dai giochi.");
+    "I badge sono certificati dal server: una casella aperta in ritardo resta consultabile, ma non dà il premio. La classifica mostra automaticamente gli username registrati e i loro badge, senza modificare i punteggi degli altri giochi.");
   toggles.append(soundButton,snowButton);
   footer.append(toggles,note);
   board.append(header,adminBar,progressTitle,track,grid,rankingPanel,gift,footer);
@@ -345,14 +343,12 @@
   }
   function showRankingMembership(){
     if(!hasBadgeAccess()){
-      rankingMine.textContent="🔒 Per collezionare badge e partecipare alla classifica, accedi a Line Dance con il tuo username.";
-      rankingJoin.textContent="🔐 Accedi a Line Dance";
+      rankingMine.textContent="🔒 Accedi a Line Dance per comparire nella classifica e collezionare i badge.";
       return;
     }
     rankingMine.textContent="👢 "+(earnedUser||badgeSession().getUsername())+
       " · "+(badgesLoaded?earnedDays.length+" badge":"verifica badge in corso")+
-      (earnedVisible?" · Sei in classifica":" · Classifica non attivata");
-    rankingJoin.textContent=earnedVisible?"🙈 Nascondimi dalla classifica":"🏅 Partecipa alla classifica";
+      " · Partecipazione automatica";
   }
   async function showLeaderboard(){
     if(!rankingOpen||rankingBusy)return;
@@ -364,7 +360,7 @@
       if(!data.ok)throw Error(data.error||"Classifica non disponibile.");
       rankingList.replaceChildren();
       if(!Array.isArray(data.entries)||!data.entries.length){
-        rankingList.append(make("p","", "Ancora nessun partecipante. Puoi essere il primo!"));
+        rankingList.append(make("p","", "Nessun utente registrato ha ancora aperto il calendario o conquistato badge."));
       }else{
         data.entries.forEach((entry,index)=>{
           const item=make("div","ws-holiday-rank-row");
@@ -397,27 +393,6 @@
     if(!rankingOpen||rankingBusy)return;
     if(hasBadgeAccess())loadBadgeStatus().then(showRankingMembership);
     showLeaderboard();
-  });
-  rankingJoin.addEventListener("click",async()=>{
-    if(!hasBadgeAccess()){
-      badgeSession()?.requireAccess?.();
-      rankingMine.textContent="Accedi e riapri la classifica per partecipare.";
-      return;
-    }
-    rankingJoin.disabled=true;
-    try{
-      const data=await badgeRequest("advent-visibility",{visible:!earnedVisible});
-      if(!data.ok)throw Error(data.error||"Impossibile cambiare visibilità.");
-      badgeRevision++;
-      earnedVisible=data.visible===true;
-      earnedDays=Array.isArray(data.days)?data.days:earnedDays;
-      earnedUser=data.user||earnedUser;
-      badgesLoaded=true;
-      showProgress();renderDoors();showRankingMembership();
-      await showLeaderboard();
-    }catch{
-      rankingMine.textContent="Impossibile modificare la partecipazione. Riprova.";
-    }finally{rankingJoin.disabled=false;}
   });
   async function handleBadge(day,preview,badgeNotice){
     if(preview)return;
