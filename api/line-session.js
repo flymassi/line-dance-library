@@ -5,7 +5,7 @@ import {
 import crypto from "node:crypto";
 import {normalizeUsername} from "../lib/catalano-store.js";
 import {verifyCatalanoSession} from "../lib/catalano-access.js";
-import {adventStatus,claimAdventBadge,setAdventVisibility,adventLeaderboard} from "../lib/advent-badges.js";
+import {adventStatus,claimAdventBadge,adventLeaderboard} from "../lib/advent-badges.js";
 
 function equal(a,b) {
   const aa=Buffer.from(String(a)),bb=Buffer.from(String(b));
@@ -32,7 +32,7 @@ export default async function handler(req,res) {
   const action=String(body.action||"");
   try {
     // Reuse the existing serverless endpoint (12-function Hobby limit).
-    // Only the opted-in leaderboard is public. Awarding/ownership requires
+    // The Advent leaderboard lists all signed-in calendar visitors and badge holders. Awarding/ownership requires
     // a verified Line Dance cookie and matching authorized browser device.
     if(action==="advent-leaderboard") {
       return res.status(200).json(await adventLeaderboard());
@@ -48,8 +48,8 @@ export default async function handler(req,res) {
         return res.status(200).json({ok:true,...await adventStatus(user)});
       }
       if(action==="advent-visibility") {
-        if(typeof body.visible!=="boolean")return res.status(400).json({ok:false,error:"Visibilità non valida."});
-        return res.status(200).json(await setAdventVisibility(user,body.visible));
+        // Compatibility with older cached clients: never hide an account.
+        return res.status(200).json({ok:true,...await adventStatus(user)});
       }
       const claim=await claimAdventBadge(user,body.day);
       return res.status(claim.ok?200:409).json(claim);
