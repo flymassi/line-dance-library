@@ -150,3 +150,11 @@ textarea.ws-events-control{min-height:85px;resize:vertical}
 .ws-events-ocr-details pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;
  font-size:11px;background:rgba(0,0,0,.25);padding:10px;border-radius:8px}
 @media(max-width:520px){.ws-events-import-row{grid-template-columns:minmax(0,1fr)}}
+
+/* Automatic NEW marker for published monthly serate / flyers. */
+.ws-events-new-badge{display:inline-flex;align-items:center;justify-content:center;
+ margin-left:7px;padding:3px 6px;border-radius:6px;vertical-align:middle;
+ color:#fff9dd;background:linear-gradient(125deg,#c33129,#852017);
+ border:1px solid rgba(255,230,177,.55);
+ font:900 9px/1 system-ui,sans-serif;letter-spacing:1px;
+ box-shadow:0 2px 6px rgba(0,0,0,.24)}
