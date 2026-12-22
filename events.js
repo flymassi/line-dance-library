@@ -22,6 +22,8 @@
   });
   let state={revision:0,events:[],flyerMonths:[],updatedAt:null};
   let selectedMonth="";
+  let programmeMonth="";
+  let flyerMonth="";
   let currentTab="list";
   let isOpen=false;
   let adminMode=false;
@@ -141,17 +143,18 @@
   const controls=el("div","ws-events-controls");
   const monthInput=el("input","ws-events-month");monthInput.type="month";
   monthInput.id="wsEventsMonth";monthInput.setAttribute("aria-label","Mese del programma");
-  monthInput.addEventListener("change",()=>{selectedMonth=monthInput.value;renderCurrentMonth()});
+  monthInput.addEventListener("change",()=>{selectedMonth=monthInput.value;if(currentTab==="flyer")flyerMonth=selectedMonth;else programmeMonth=selectedMonth;renderCurrentMonth()});
   const listTab=button("📅 Programma","ws-events-tab is-active",()=>setTab("list"));
   const flyerTab=button("🖼️ Locandina","ws-events-tab",()=>setTab("flyer"));
   const adminButton=button("👑 Gestisci","ws-events-tab ws-events-admin-trigger",toggleAdmin);
   adminButton.hidden=true;
   controls.append(monthInput,listTab,flyerTab,adminButton);
+  const monthShortcuts=el("div","ws-events-month-shortcuts");
   const notice=el("div","ws-events-notice");notice.setAttribute("role","status");
   const mainContent=el("div","ws-events-list");
   const flyerContent=el("div","ws-events-flyer");flyerContent.hidden=true;
   const adminContent=el("div","ws-events-admin");adminContent.hidden=true;
-  panel.append(top,intro,controls,notice,mainContent,flyerContent,adminContent);
+  panel.append(top,intro,controls,monthShortcuts,notice,mainContent,flyerContent,adminContent);
   modal.appendChild(panel);document.body.appendChild(modal);
   modal.addEventListener("click",event=>{if(event.target===modal)closeModal()});
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&isOpen)closeModal()});
@@ -192,21 +195,58 @@
     card.append(daybox,copy,actions);
     return card;
   }
+  function preferredEventMonth(){
+    const available=[...new Set(state.events.map(monthOfEvent))].sort();
+    const now=italianDate().slice(0,7);
+    if(programmeMonth&&available.includes(programmeMonth))return programmeMonth;
+    return available.find(month=>month>=now)||available[available.length-1]||now;
+  }
+  function preferredFlyerMonth(){
+    const available=state.flyerMonths.slice().sort();
+    const now=italianDate().slice(0,7);
+    if(flyerMonth&&available.includes(flyerMonth))return flyerMonth;
+    return available.find(month=>month>=now)||available[available.length-1]||now;
+  }
   function setTab(tab){
+    if(tab==="flyer"&&currentTab==="list")programmeMonth=selectedMonth;
+    if(tab==="list"&&currentTab==="flyer")flyerMonth=selectedMonth;
     currentTab=tab;
+    selectedMonth=tab==="flyer"?preferredFlyerMonth():preferredEventMonth();
     mainContent.hidden=tab!=="list";
     flyerContent.hidden=tab!=="flyer";
     listTab.classList.toggle("is-active",tab==="list");
     flyerTab.classList.toggle("is-active",tab==="flyer");
-    if(tab==="flyer")showFlyer();
+    renderCurrentMonth();
+  }
+  function renderMonthShortcuts(){
+    monthShortcuts.replaceChildren();
+    const months=(currentTab==="flyer"
+      ?state.flyerMonths:[...new Set(state.events.map(monthOfEvent))]).slice().sort();
+    if(!months.length)return;
+    monthShortcuts.append(el("span","ws-events-muted",
+      currentTab==="flyer"?"Locandine disponibili:":"Serate disponibili:"));
+    for(const month of months){
+      const count=currentTab==="list"
+        ?" ("+state.events.filter(item=>monthOfEvent(item)===month).length+")":"";
+      const choice=button(monthLabel(month)+count,"ws-events-month-shortcut",()=>{
+        selectedMonth=month;
+        if(currentTab==="flyer")flyerMonth=month;else programmeMonth=month;
+        renderCurrentMonth();
+      });
+      choice.setAttribute("aria-pressed",String(month===selectedMonth));
+      if(month===selectedMonth)choice.classList.add("is-active");
+      monthShortcuts.append(choice);
+    }
   }
   function renderCurrentMonth(){
-    const month=selectedMonth||chooseMonth();
+    const month=selectedMonth||(currentTab==="flyer"?preferredFlyerMonth():preferredEventMonth());
     selectedMonth=month;
     monthInput.value=month;
+    renderMonthShortcuts();
     const list=state.events.filter(x=>monthOfEvent(x)===month).sort(byDate);
     mainContent.replaceChildren();
-    if(!list.length)mainContent.append(el("p","ws-events-empty","Non ci sono ancora serate pubblicate per questo mese."));
+    if(!list.length)mainContent.append(el("p","ws-events-empty",
+      state.events.length?"Nessuna serata per "+monthLabel(month)+". Seleziona un mese disponibile.":"Non ci sono ancora serate pubblicate."));
     for(const item of list)mainContent.appendChild(renderEvent(item));
     if(currentTab==="flyer")showFlyer();
     if(adminMode)renderAdmin();
@@ -321,7 +361,7 @@
     try{
       const data=await get();
       state={revision:data.revision,events:data.events,flyerMonths:data.flyerMonths||[],updatedAt:data.updatedAt};
-      selectedMonth=chooseMonth();
+      selectedMonth=currentTab==="flyer"?preferredFlyerMonth():preferredEventMonth();
       showMessage("");
       updateBanner();
       if(isOpen)renderCurrentMonth();
@@ -339,7 +379,7 @@
     currentTab="list";
     adminButton.hidden=!isAdmin();
     setTab("list");
-    selectedMonth=chooseMonth();
+    selectedMonth=preferredEventMonth();
     renderCurrentMonth();
     close.focus();
     load();
@@ -432,7 +472,7 @@
         const events=state.events.filter(x=>x.id!==id).concat(item);
         const data=await post("save",{revision:state.revision,events});
         state={...state,...data};
-        editingId=id;selectedMonth=item.date.slice(0,7);
+        editingId=id;selectedMonth=item.date.slice(0,7);programmeMonth=selectedMonth;
         renderCurrentMonth();
         showMessage("✅ Serata pubblicata con successo!");
       }catch(error){
@@ -456,8 +496,7 @@
         await post("upload",{month:flyerMonth.control.value,dataUrl:image});
         if(!state.flyerMonths.includes(flyerMonth.control.value))state.flyerMonths.push(flyerMonth.control.value);
         flyerCache.set(flyerMonth.control.value,image);
-        selectedMonth=flyerMonth.control.value;
-        renderCurrentMonth();
+        flyerMonth=flyerMonth.control.value;
         setTab("flyer");
         showMessage("✅ Locandina pubblicata! Tutti gli utenti possono vederla.");
       }catch(error){showMessage("⚠️ "+error.message,true)}
