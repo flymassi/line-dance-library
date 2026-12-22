@@ -220,6 +220,14 @@
     flyerTab.classList.toggle("is-active",tab==="flyer");
     renderCurrentMonth();
   }
+  function isNewPublishedMonth(month){
+    // Published monthly flyers are visible as NEW through the 10th of
+    // their target month, using the calendar date in Europe/Rome.
+    if(!state.flyerMonths.includes(month))return false;
+    const today=italianDate();
+    const currentMonth=today.slice(0,7);
+    return month>currentMonth||(month===currentMonth&&Number(today.slice(8))<=10);
+  }
   function renderMonthShortcuts(){
     monthShortcuts.replaceChildren();
     if(currentTab==="list"){
@@ -243,6 +251,11 @@
         if(currentTab==="flyer")flyerMonth=month;else programmeMonth=month;
         renderCurrentMonth();
       });
+      if(isNewPublishedMonth(month)){
+        const tag=el("span","ws-events-new-badge","NEW");
+        tag.setAttribute("aria-label","Nuova locandina");
+        choice.append(tag);
+      }
       choice.setAttribute("aria-pressed",String(month===selectedMonth&&!showAllEvents));
       if(month===selectedMonth&&!showAllEvents)choice.classList.add("is-active");
       monthShortcuts.append(choice);
@@ -658,6 +671,7 @@
   setInterval(()=>{
     updateBanner();
     syncAdminVisibility();
+    if(isOpen)renderMonthShortcuts(); // Drops NEW automatically when the 10th ends.
   },30000);
   document.addEventListener("visibilitychange",()=>{
     if(!document.hidden){load();syncAdminVisibility()}
