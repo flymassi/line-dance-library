@@ -42,6 +42,11 @@
 .ws-events-tab{border:1px solid rgba(251,215,155,.32);background:rgba(255,255,255,.06);
  border-radius:24px;color:#f8e5c4;padding:10px 12px;font:800 12px system-ui,sans-serif;cursor:pointer;min-height:40px}
 .ws-events-tab.is-active,.ws-events-tab:focus-visible{background:linear-gradient(125deg,#a86629,#5e3a24);border-color:#ffdf9a}
+.ws-events-month-shortcuts{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:-6px 0 15px}
+.ws-events-month-shortcuts .ws-events-muted{font-size:11px;margin-right:3px}
+.ws-events-month-shortcut{border:1px solid rgba(255,217,154,.35);background:rgba(255,255,255,.07);color:#ffe8bc;
+ padding:6px 10px;border-radius:20px;font:700 11px system-ui,sans-serif;cursor:pointer}
+.ws-events-month-shortcut.is-active,.ws-events-month-shortcut:focus-visible{background:rgba(173,104,51,.65);border-color:#ffdf9a}
 .ws-events-admin-trigger{background:rgba(96,65,112,.26);border-color:rgba(225,192,251,.55)}
 .ws-events-notice{margin:8px 0;color:#a8e7c9;font-size:12px;font-weight:750;line-height:1.45}
 .ws-events-notice:empty{display:none}
