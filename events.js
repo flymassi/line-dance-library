@@ -24,6 +24,7 @@
   let selectedMonth="";
   let programmeMonth="";
   let flyerMonth="";
+  let showAllEvents=false;
   let currentTab="list";
   let isOpen=false;
   let adminMode=false;
@@ -143,7 +144,7 @@
   const controls=el("div","ws-events-controls");
   const monthInput=el("input","ws-events-month");monthInput.type="month";
   monthInput.id="wsEventsMonth";monthInput.setAttribute("aria-label","Mese del programma");
-  monthInput.addEventListener("change",()=>{selectedMonth=monthInput.value;if(currentTab==="flyer")flyerMonth=selectedMonth;else programmeMonth=selectedMonth;renderCurrentMonth()});
+  monthInput.addEventListener("change",()=>{showAllEvents=false;selectedMonth=monthInput.value;if(currentTab==="flyer")flyerMonth=selectedMonth;else programmeMonth=selectedMonth;renderCurrentMonth()});
   const listTab=button("📅 Programma","ws-events-tab is-active",()=>setTab("list"));
   const flyerTab=button("🖼️ Locandina","ws-events-tab",()=>setTab("flyer"));
   const adminButton=button("👑 Gestisci","ws-events-tab ws-events-admin-trigger",toggleAdmin);
@@ -211,6 +212,7 @@
     if(tab==="flyer"&&currentTab==="list")programmeMonth=selectedMonth;
     if(tab==="list"&&currentTab==="flyer")flyerMonth=selectedMonth;
     currentTab=tab;
+    showAllEvents=false;
     selectedMonth=tab==="flyer"?preferredFlyerMonth():preferredEventMonth();
     mainContent.hidden=tab!=="list";
     flyerContent.hidden=tab!=="flyer";
@@ -220,6 +222,13 @@
   }
   function renderMonthShortcuts(){
     monthShortcuts.replaceChildren();
+    if(currentTab==="list"){
+      const all=button("Tutte le serate ("+state.events.length+")",
+        "ws-events-month-shortcut",()=>{showAllEvents=true;renderCurrentMonth()});
+      all.setAttribute("aria-pressed",String(showAllEvents));
+      if(showAllEvents)all.classList.add("is-active");
+      monthShortcuts.append(all);
+    }
     const months=(currentTab==="flyer"
       ?state.flyerMonths:[...new Set(state.events.map(monthOfEvent))]).slice().sort();
     if(!months.length)return;
@@ -229,12 +238,13 @@
       const count=currentTab==="list"
         ?" ("+state.events.filter(item=>monthOfEvent(item)===month).length+")":"";
       const choice=button(monthLabel(month)+count,"ws-events-month-shortcut",()=>{
+        showAllEvents=false;
         selectedMonth=month;
         if(currentTab==="flyer")flyerMonth=month;else programmeMonth=month;
         renderCurrentMonth();
       });
-      choice.setAttribute("aria-pressed",String(month===selectedMonth));
-      if(month===selectedMonth)choice.classList.add("is-active");
+      choice.setAttribute("aria-pressed",String(month===selectedMonth&&!showAllEvents));
+      if(month===selectedMonth&&!showAllEvents)choice.classList.add("is-active");
       monthShortcuts.append(choice);
     }
   }
@@ -243,10 +253,10 @@
     selectedMonth=month;
     monthInput.value=month;
     renderMonthShortcuts();
-    const list=state.events.filter(x=>monthOfEvent(x)===month).sort(byDate);
+    const list=(showAllEvents&&currentTab==="list"?state.events:state.events.filter(x=>monthOfEvent(x)===month)).slice().sort(byDate);
     mainContent.replaceChildren();
     if(!list.length)mainContent.append(el("p","ws-events-empty",
-      state.events.length?"Nessuna serata per "+monthLabel(month)+". Seleziona un mese disponibile.":"Non ci sono ancora serate pubblicate."));
+      state.events.length?"Nessuna serata per "+monthLabel(month)+". Prova «Tutte le serate».":"Nessuna serata salvata nell’archivio pubblico. Le locandine non generano automaticamente le schede delle serate."));
     for(const item of list)mainContent.appendChild(renderEvent(item));
     if(currentTab==="flyer")showFlyer();
     if(adminMode)renderAdmin();
@@ -377,6 +387,7 @@
     isOpen=true;modal.hidden=false;
     adminMode=false;adminContent.hidden=true;
     currentTab="list";
+    showAllEvents=false;
     adminButton.hidden=!isAdmin();
     setTab("list");
     selectedMonth=preferredEventMonth();
@@ -483,12 +494,20 @@
     const flyerArea=el("div","ws-events-admin-flyer");
     flyerArea.append(el("h3","","🖼️ Locandina del mese"),
       el("p","ws-events-muted","Carica una foto JPEG, PNG o WebP. Sarà ottimizzata automaticamente e conservata sul server, senza aggiornare GitHub."));
-    const flyerMonthInput=formRow("Mese della locandina","input","month",selectedMonth);
+    const flyerMonthInput=formRow("Mese della locandina (da confermare)","input","month","");
+    flyerMonthInput.control.required=true;
     const flyerFile=formRow("Scegli una locandina","input","file","");
     flyerFile.control.accept="image/jpeg,image/png,image/webp";
     const flyerUpload=button("📤 Pubblica locandina","ws-events-admin-save",async()=>{
       const file=flyerFile.control.files?.[0];
       if(!file)return showMessage("Seleziona prima l'immagine da caricare.",true);
+      if(!flyerMonthInput.control.value)return showMessage("Seleziona espressamente il mese e l’anno della locandina.",true);
+      const targetMonth=flyerMonthInput.control.value;
+      const exists=state.flyerMonths.includes(targetMonth);
+      const question=exists
+        ?"Esiste già una locandina per "+monthLabel(targetMonth)+". Sovrascriverla? La precedente potrebbe non essere recuperabile."
+        :"Confermi la pubblicazione della locandina per "+monthLabel(targetMonth)+"?";
+      if(!confirm(question))return;
       if(!["image/jpeg","image/png","image/webp"].includes(file.type))return showMessage("Formato non supportato.",true);
       flyerUpload.disabled=true;
       try{
