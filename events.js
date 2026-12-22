@@ -492,36 +492,124 @@
       }finally{saveBtn.disabled=false}
     });
     const flyerArea=el("div","ws-events-admin-flyer");
-    flyerArea.append(el("h3","","🖼️ Locandina del mese"),
-      el("p","ws-events-muted","Carica una foto JPEG, PNG o WebP. Sarà ottimizzata automaticamente e conservata sul server, senza aggiornare GitHub."));
-    const flyerMonthInput=formRow("Mese della locandina (da confermare)","input","month","");
-    flyerMonthInput.control.required=true;
-    const flyerFile=formRow("Scegli una locandina","input","file","");
+    flyerArea.append(el("h3","","🖼️ Nuova locandina e serate"),
+      el("p","ws-events-muted","Seleziona il mese, carica la locandina e usa «Analizza». L’App riconosce le date e prepara la lista: controlla locali e orari prima di pubblicare tutto insieme."));
+    const flyerMonthInput=formRow("Mese e anno della locandina","input","month",selectedMonth||italianDate().slice(0,7));
+    const flyerFile=formRow("Scegli locandina (JPG, PNG, WebP)","input","file","");
     flyerFile.control.accept="image/jpeg,image/png,image/webp";
-    const flyerUpload=button("📤 Pubblica locandina","ws-events-admin-save",async()=>{
+    const analyse=button("🔎 Analizza locandina e prepara le serate","ws-events-admin-save",async()=>{
       const file=flyerFile.control.files?.[0];
-      if(!file)return showMessage("Seleziona prima l'immagine da caricare.",true);
-      if(!flyerMonthInput.control.value)return showMessage("Seleziona espressamente il mese e l’anno della locandina.",true);
-      const targetMonth=flyerMonthInput.control.value;
-      const exists=state.flyerMonths.includes(targetMonth);
-      const question=exists
-        ?"Esiste già una locandina per "+monthLabel(targetMonth)+". Sovrascriverla? La precedente potrebbe non essere recuperabile."
-        :"Confermi la pubblicazione della locandina per "+monthLabel(targetMonth)+"?";
-      if(!confirm(question))return;
-      if(!["image/jpeg","image/png","image/webp"].includes(file.type))return showMessage("Formato non supportato.",true);
-      flyerUpload.disabled=true;
+      const month=flyerMonthInput.control.value;
+      if(!file||!month)return showMessage("Seleziona la locandina e il mese a cui appartiene.",true);
+      if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))return showMessage("Mese non valido.",true);
+      if(!["image/jpeg","image/png","image/webp"].includes(file.type))return showMessage("Formato immagine non supportato.",true);
+      analyse.disabled=true;
+      analysisPanel.replaceChildren(el("p","ws-events-muted","Preparazione immagine…"));
       try{
-        const image=await compressImage(file);
-        await post("upload",{month:flyerMonthInput.control.value,dataUrl:image});
-        if(!state.flyerMonths.includes(flyerMonthInput.control.value))state.flyerMonths.push(flyerMonthInput.control.value);
-        flyerCache.set(flyerMonthInput.control.value,image);
-        flyerMonth=flyerMonthInput.control.value;
-        setTab("flyer");
-        showMessage("✅ Locandina pubblicata! Tutti gli utenti possono vederla.");
-      }catch(error){showMessage("⚠️ "+error.message,true)}
-      finally{flyerUpload.disabled=false}
+        const dataUrl=await compressImage(file);
+        let extracted={events:[],text:""};
+        try{
+          extracted=await window.WSFlyerOCR.extract(file,month,message=>{
+            analysisPanel.replaceChildren(el("p","ws-events-muted",message));
+          });
+        }catch(error){
+          showMessage("⚠️ Lettura automatica non riuscita: "+error.message+
+            ". Puoi aggiungere le serate manualmente nella schermata di verifica.",true);
+        }
+        showFlyerReview(month,dataUrl,extracted.events,extracted.text);
+      }catch(error){
+        analysisPanel.replaceChildren();
+        showMessage("⚠️ "+error.message,true);
+      }finally{analyse.disabled=false;}
     });
-    flyerArea.append(flyerMonthInput.wrap,flyerFile.wrap,flyerUpload);
+    const analysisPanel=el("div","ws-events-import-preview");
+    flyerArea.append(flyerMonthInput.wrap,flyerFile.wrap,analyse,analysisPanel);
+    function showFlyerReview(month,dataUrl,recognized,textOCR){
+      analysisPanel.replaceChildren();
+      const image=el("img","ws-events-import-image");
+      image.alt="Anteprima locandina "+monthLabel(month);
+      image.src=dataUrl;
+      analysisPanel.append(image,el("h4","", "Verifica serate · "+monthLabel(month)));
+      const info=el("p","ws-events-muted",
+        "Date individuate automaticamente: "+recognized.length+
+        ". Correggi ogni riga prima di pubblicare. Nessuna serata viene inventata se il riconoscimento è incompleto.");
+      analysisPanel.append(info);
+      if(!recognized.length)analysisPanel.append(el("p","ws-events-empty",
+        "Non ho riconosciuto date con sufficiente certezza. Usa «Aggiungi serata» oppure pubblica solo la locandina."));
+      const rows=el("div","ws-events-import-rows");
+      const entries=[];
+      const addRow=(initial={})=>{
+        const item={
+          id:initial.id||("ws-"+crypto.randomUUID()),
+          date:initial.date||month+"-01",start:initial.start||"",
+          end:initial.end||"",venue:initial.venue||"",title:initial.title||"",
+          address:initial.address||"",notes:initial.notes||"",label:initial.label||"Serata"
+        };
+        const frame=el("div","ws-events-import-row");
+        const fields=[
+          ["Data","date","date"],["Inizio","start","time"],["Fine","end","time"],
+          ["Locale","venue","text"],["Titolo","title","text"],
+          ["Note","notes","textarea"]
+        ];
+        const controls={};
+        for(const [label,key,type] of fields){
+          const field=formRow(label,type==="textarea"?"textarea":"input",
+            type==="textarea"?"":type,item[key]);
+          controls[key]=field.control;
+          frame.append(field.wrap);
+        }
+        frame.append(button("✕ Escludi serata","ws-events-admin-delete",()=>{
+          frame.remove();const i=entries.findIndex(e=>e.frame===frame);
+          if(i>=0)entries.splice(i,1);
+        }));
+        entries.push({frame,controls,id:item.id});
+        rows.append(frame);
+      };
+      recognized.forEach(addRow);
+      analysisPanel.append(rows);
+      analysisPanel.append(button("＋ Aggiungi serata","ws-events-month-shortcut",()=>addRow()));
+      const importButton=button("✅ Pubblica locandina e serate verificate","ws-events-admin-save",async()=>{
+        if(!isAdmin())return showMessage("Accedi come amministratore.",true);
+        const events=entries.map(({controls,id})=>{
+          const event={id,label:"Serata",address:""};
+          for(const [key,control] of Object.entries(controls))event[key]=trimmed(control.value);
+          return event;
+        });
+        if(events.some(e=>!e.date.startsWith(month+"-")||!e.start||!e.venue||!e.title))
+          return showMessage("Correggi le righe: data nel mese scelto, orario d’inizio, locale e titolo sono obbligatori.",true);
+        const exists=state.flyerMonths.includes(month);
+        const existingCount=state.events.filter(e=>monthOfEvent(e)===month).length;
+        const question=(exists||existingCount
+          ?"ATTENZIONE: per "+monthLabel(month)+" esistono "+existingCount+
+            " serate e/o una locandina. Saranno sostituite SOLO quelle di questo mese.\n\n"
+          :"")+"Pubblicare la locandina e "+events.length+
+            " serate per "+monthLabel(month)+"? Le serate degli altri mesi restano invariate.";
+        if(!confirm(question))return;
+        importButton.disabled=true;
+        try{
+          const data=await post("publish-month",{revision:state.revision,month,dataUrl,events});
+          state={...state,...data,flyerMonths:[...new Set([...state.flyerMonths,month])]};
+          flyerCache.set(month,dataUrl);
+          flyerMonth=month;programmeMonth=month;
+          showAllEvents=false;
+          currentTab="list";selectedMonth=month;
+          mainContent.hidden=false;flyerContent.hidden=true;
+          listTab.classList.add("is-active");flyerTab.classList.remove("is-active");
+          renderCurrentMonth();
+          showMessage("✅ Pubblicati "+events.length+" appuntamenti e la locandina di "+monthLabel(month)+".");
+        }catch(error){
+          showMessage("⚠️ "+error.message,true);
+          if(error.status===409)await load();
+        }finally{importButton.disabled=false;}
+      });
+      analysisPanel.append(importButton);
+      if(textOCR){
+        const details=el("details","ws-events-ocr-details");
+        const summary=el("summary","","Testo riconosciuto (per controllo)");
+        const text=el("pre","",textOCR);details.append(summary,text);
+        analysisPanel.append(details);
+      }
+    }
     if(state.flyerMonths.includes(selectedMonth)){
       flyerArea.append(button("🗑️ Rimuovi locandina di "+monthLabel(selectedMonth),"ws-events-admin-delete",async()=>{
         if(!isAdmin()||!confirm("Rimuovere la locandina di questo mese? Gli eventi restano pubblicati."))return;
