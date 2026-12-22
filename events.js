@@ -483,7 +483,7 @@
     const flyerArea=el("div","ws-events-admin-flyer");
     flyerArea.append(el("h3","","🖼️ Locandina del mese"),
       el("p","ws-events-muted","Carica una foto JPEG, PNG o WebP. Sarà ottimizzata automaticamente e conservata sul server, senza aggiornare GitHub."));
-    const flyerMonth=formRow("Mese della locandina","input","month",selectedMonth);
+    const flyerMonthInput=formRow("Mese della locandina","input","month",selectedMonth);
     const flyerFile=formRow("Scegli una locandina","input","file","");
     flyerFile.control.accept="image/jpeg,image/png,image/webp";
     const flyerUpload=button("📤 Pubblica locandina","ws-events-admin-save",async()=>{
@@ -493,16 +493,16 @@
       flyerUpload.disabled=true;
       try{
         const image=await compressImage(file);
-        await post("upload",{month:flyerMonth.control.value,dataUrl:image});
-        if(!state.flyerMonths.includes(flyerMonth.control.value))state.flyerMonths.push(flyerMonth.control.value);
-        flyerCache.set(flyerMonth.control.value,image);
-        flyerMonth=flyerMonth.control.value;
+        await post("upload",{month:flyerMonthInput.control.value,dataUrl:image});
+        if(!state.flyerMonths.includes(flyerMonthInput.control.value))state.flyerMonths.push(flyerMonthInput.control.value);
+        flyerCache.set(flyerMonthInput.control.value,image);
+        flyerMonth=flyerMonthInput.control.value;
         setTab("flyer");
         showMessage("✅ Locandina pubblicata! Tutti gli utenti possono vederla.");
       }catch(error){showMessage("⚠️ "+error.message,true)}
       finally{flyerUpload.disabled=false}
     });
-    flyerArea.append(flyerMonth.wrap,flyerFile.wrap,flyerUpload);
+    flyerArea.append(flyerMonthInput.wrap,flyerFile.wrap,flyerUpload);
     if(state.flyerMonths.includes(selectedMonth)){
       flyerArea.append(button("🗑️ Rimuovi locandina di "+monthLabel(selectedMonth),"ws-events-admin-delete",async()=>{
         if(!isAdmin()||!confirm("Rimuovere la locandina di questo mese? Gli eventi restano pubblicati."))return;
