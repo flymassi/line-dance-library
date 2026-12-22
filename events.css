@@ -134,3 +134,19 @@ textarea.ws-events-control{min-height:85px;resize:vertical}
 @media(prefers-reduced-motion:reduce){
  #wsEventsBanner,.ws-events-card{animation:none!important;transition:none!important}
 }
+
+/* Monthly flyer OCR review — admin only */
+.ws-events-import-preview{margin:14px 0;padding:14px;border:1px solid rgba(249,202,119,.35);
+ border-radius:14px;background:rgba(0,0,0,.16);display:grid;gap:12px}
+.ws-events-import-preview:empty{display:none}
+.ws-events-import-image{display:block;width:min(100%,440px);max-height:380px;object-fit:contain;
+ margin:0 auto;border-radius:10px;border:1px solid rgba(255,235,185,.25)}
+.ws-events-import-rows{display:grid;gap:12px}
+.ws-events-import-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;
+ border:1px solid rgba(246,204,127,.35);border-radius:12px;background:rgba(255,255,255,.05)}
+.ws-events-import-row .ws-events-field{min-width:0}
+.ws-events-import-row .ws-events-field:has(textarea){grid-column:1/-1}
+.ws-events-import-row .ws-events-admin-delete{grid-column:1/-1;justify-self:start}
+.ws-events-ocr-details pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;
+ font-size:11px;background:rgba(0,0,0,.25);padding:10px;border-radius:8px}
+@media(max-width:520px){.ws-events-import-row{grid-template-columns:minmax(0,1fr)}}
