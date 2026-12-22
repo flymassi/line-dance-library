@@ -58,7 +58,7 @@
       const description=group.lines.join(" · ").replace(/\s+/g," ").slice(0,400);
       const [start,end]=parseTime(description);
       const clean=group.lines.map(s=>s.replace(/\b(?:ore\s*)?(?:[01]?\d|2[0-3])[.:][0-5]\d\b/gi,"")
-        .replace(/\b(?:lunedi|lunedì|martedi|martedì|mercoledi|mercoledì|giovedi|giovedì|venerdi|venerdì|sabato|domenica)\b/gi,"")
+        .replace(/\b(?:lunedi|lunedì|martedi|martedì|mercoledi|mercoledì|giovedi|giovedì|venerdi|venerdì|sabato|domenica)(?=\s|$)/gi,"")
         .replace(/\b\d{1,2}[\/.-]\d{1,2}(?:[\/.-](?:20)?\d{2})?\b/g,"")
         .replace(/^\s*\d{1,2}\s*(?:gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)\b/gi,"")
         .replace(/[•·|]/g," ").trim()).filter(s=>s.length>2);
