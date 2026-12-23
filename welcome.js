@@ -50,12 +50,13 @@
     chip.append(prefix,value,section);
     chip.hidden=false;
     if(!document.body.classList.contains("ws-started"))return;
-    const key="ws:howdy:v1:"+todayRome()+":"+current.kind+":"+current.name.toLowerCase();
+    const key="ws:howdy:v1:"+current.kind+":"+current.name.toLowerCase();
+    const today=todayRome();
     let already=false;
-    try{already=localStorage.getItem(key)==="1";}catch{}
+    try{already=localStorage.getItem(key)===today;}catch{}
     if(already)return;
-    // Do not repeatedly show a greeting after a page refresh or course switch.
-    try{localStorage.setItem(key,"1");}catch{}
+    // Remember just the last greeting date for this user, not one key per day.
+    try{localStorage.setItem(key,today);}catch{}
     heading.textContent="Howdy, "+name+"! How ya doin’, buddy?";
     toast.hidden=false;
     if(dismissTimer)clearTimeout(dismissTimer);
