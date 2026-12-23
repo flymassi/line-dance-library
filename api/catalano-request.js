@@ -1,8 +1,7 @@
 import {
   checkRateLimit,
+  redisCommand,
   createPendingRequest,
-  deletePendingRequest,
-  getPendingRequest,
   getStoredUser,
   hashPassword,
   isLegacyUser,
@@ -28,11 +27,8 @@ export default async function handler(req, res) {
     return res.status(405).json({ ok: false, error: "Method Not Allowed" });
   }
 
+  // Saving the request must not depend on third-party email availability.
   const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    console.error("CATALANO request: missing RESEND_API_KEY");
-    return res.status(503).json({ ok: false, error: "Servizio email non configurato" });
-  }
 
   const name = clean(req.body?.name, 60);
   const email = clean(req.body?.email, 254).toLowerCase();
@@ -97,10 +93,8 @@ export default async function handler(req, res) {
     const sig = signApprovalId(requestId);
     manageUrl = `${getBaseUrl(req)}/api/catalano-approval?id=${encodeURIComponent(requestId)}&sig=${encodeURIComponent(sig)}`;
   } catch (err) {
-    const pending = await getPendingRequest(requestId).catch(() => null);
-    await deletePendingRequest(pending).catch(() => {});
     console.error("CATALANO request: cannot build approval URL", err);
-    return res.status(500).json({ ok: false, error: "Configurazione approvazione non disponibile" });
+    return res.status(200).json({ok:true,id:requestId,emailSent:false,warning:"La richiesta è stata salvata, ma la notifica non è disponibile. Contatta l’amministratore."});
   }
 
   const text = [
@@ -136,6 +130,16 @@ export default async function handler(req, res) {
       <p style="font-size:13px;color:#5f6368">Dopo l'approvazione l'accesso è immediato: non devi modificare SAGGIO_USERS e non devi fare alcun redeploy.</p>
     </div>`;
 
+  const trackEmail=async status=>{
+    try{await redisCommand(["SET","ws:catalano:request-mail:"+requestId,status,"EX",String(30*24*60*60)]);}
+    catch(err){console.error("CATALANO email status not recorded",err);}
+  };
+  if(!apiKey){
+    console.error("CATALANO request: missing RESEND_API_KEY; pending request retained");
+    await trackEmail("not_configured");
+    return res.status(200).json({ok:true,id:requestId,emailSent:false,
+      warning:"La domanda è registrata, ma la notifica email non è disponibile. L’amministratore può consultarla dall’App."});
+  }
   try {
     const mailRes = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -156,17 +160,18 @@ export default async function handler(req, res) {
 
     if (!mailRes.ok) {
       console.error("CATALANO request: Resend error", mailRes.status, data);
-      const pending = await getPendingRequest(requestId).catch(() => null);
-      await deletePendingRequest(pending).catch(() => {});
-      return res.status(502).json({ ok: false, error: "Invio email non riuscito" });
+      await trackEmail("failed_"+mailRes.status);
+      return res.status(200).json({ok:true,id:requestId,emailSent:false,
+        warning:"Domanda registrata. La notifica email non è stata recapitata; l’amministratore può gestirla dall’App."});
     }
 
-    return res.status(200).json({ ok: true, id: data?.id || null });
+    await trackEmail("accepted");
+    return res.status(200).json({ok:true,id:requestId,emailSent:true});
   } catch (err) {
     console.error("CATALANO request: email exception", err);
-    const pending = await getPendingRequest(requestId).catch(() => null);
-    await deletePendingRequest(pending).catch(() => {});
-    return res.status(502).json({ ok: false, error: "Invio email non riuscito" });
+    await trackEmail("failed_network");
+    return res.status(200).json({ok:true,id:requestId,emailSent:false,
+      warning:"Domanda registrata. Non è stato possibile spedire la notifica email; l’amministratore può gestirla dall’App."});
   }
 }
 
