@@ -641,87 +641,8 @@ function closeCatalanoRequestAck(){
 $('#catalanoRequestAckOk')?.addEventListener('click', closeCatalanoRequestAck);
 $('#catalanoRequestAckClose')?.addEventListener('click', closeCatalanoRequestAck);
 
-$('#saggioRequestForm')?.addEventListener('submit', async e=>{
-  e.preventDefault();
-
-  const form = e.currentTarget;
-  const name = $('#saggioRequestName')?.value.trim() || '';
-  const user = $('#saggioRequestUser')?.value.trim() || '';
-  const pass = $('#saggioRequestPass')?.value || '';
-  const pass2 = $('#saggioRequestPass2')?.value || '';
-  const err = $('#saggioRequestError');
-  const status = $('#saggioRequestStatus');
-  const submitBtn = $('#saggioRequestSubmit');
-
-  if (err) err.classList.add('hidden');
-  if (status) status.classList.add('hidden');
-
-  if (!name || user.length < 3 || pass.length < 4) {
-    if (err) {
-      err.textContent = 'Compila tutti i campi. Username minimo 3 caratteri e password minimo 4.';
-      err.classList.remove('hidden');
-    }
-    return;
-  }
-
-  if (!/^[A-Za-z0-9._-]+$/.test(user)) {
-    if (err) {
-      err.textContent = 'Lo username può contenere solo lettere, numeri, punto, trattino e underscore.';
-      err.classList.remove('hidden');
-    }
-    return;
-  }
-
-  if (pass !== pass2) {
-    if (err) {
-      err.textContent = 'Le due password non coincidono.';
-      err.classList.remove('hidden');
-    }
-    return;
-  }
-
-  try {
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.dataset.oldText = submitBtn.textContent;
-      submitBtn.textContent = 'Invio…';
-    }
-    if (status) {
-      status.textContent = 'Invio della richiesta in corso…';
-      status.classList.remove('hidden');
-    }
-
-    const res = await fetch('/api/catalano-request', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, username: user, password: pass })
-    });
-
-    const data = await res.json().catch(()=> ({}));
-
-    if (!res.ok || !data?.ok) {
-      throw new Error(data?.error || 'Invio non riuscito');
-    }
-
-    form?.reset();
-    if (status) status.classList.add('hidden');
-    closeCatalanoRequest();
-    openCatalanoRequestAck();
-  } catch (ex) {
-    console.error('Errore richiesta accesso Catalano', ex);
-    if (status) status.classList.add('hidden');
-    if (err) {
-      err.textContent = ex?.message || 'Non è stato possibile inviare la richiesta. Riprova tra poco.';
-      err.classList.remove('hidden');
-    }
-  } finally {
-    if (submitBtn) {
-      submitBtn.disabled = false;
-      submitBtn.textContent = submitBtn.dataset.oldText || 'Invia richiesta';
-      delete submitBtn.dataset.oldText;
-    }
-  }
-});
+// Catalano request submission is owned exclusively by catalano-extra.js.
+// This legacy duplicate omitted email/reason and caused conflicting requests.
 
 /* ====== FILTRI ====== */
 $('#fDance')?.addEventListener('input', debounce(e=>{ FILTER.dance = e.target.value; render(); }));
