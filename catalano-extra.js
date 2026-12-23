@@ -207,7 +207,7 @@
     if (!rows.length) {
       list.innerHTML = '<div class="catalano-admin-empty">Nessun utente approvato.';
     } else {
-      list.innerHTML = '<p class="catalano-security-note">Una sessione per account: il nuovo login disconnette automaticamente quello precedente. L’amministratore può usare più dispositivi.</p>' +
+      list.innerHTML = '<p class="catalano-security-note">Un accesso persistente per account: un secondo dispositivo non può entrare se il primo è ancora collegato. L’amministratore può liberare la sessione; il proprio account è escluso dal limite.</p>' +
       rows.map(u => {
         const approved = u.approvedAt ? new Date(u.approvedAt).toLocaleString('it-IT') : 'utente storico';
         const access = u.access || {};
@@ -219,7 +219,7 @@
         const entries = history.map(e => {
           const labels = {
             login: '✅ Accesso autorizzato',
-            login_replaced: '🔁 Nuovo login: sessione precedente disconnessa',
+            login_replaced: '🔄 Riconnessione dallo stesso dispositivo',
             login_failed: '❌ Password errata',
             device_denied: '⚠️ Tentativo bloccato (vecchia regola)',
             device_released: '🔓 Dispositivo sbloccato (vecchia regola)',
