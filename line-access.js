@@ -101,6 +101,7 @@
           rememberDevice:!deviceConfirmed()
         });
         if(currentGeneration!==generation)return false;
+        if(response.status>=500)throw Error(data.error||"Servizio temporaneamente non disponibile.");
         if(response.ok&&data.ok&&data.authenticated){
           store(data);
           remember(data.user);
@@ -156,13 +157,10 @@
         return false;
       }catch(err){
         if(currentGeneration!==generation)return false;
-        console.error("[WS Line Dance] Verifica sessione non disponibile",err);
-        clearLocal();
-        if(previous)syncUI();
-        if(onLineCourse()&&(previous||!!rememberedUsername())){
-          openLogin("Impossibile verificare la sessione. Controlla la connessione e riprova.");
-        }
-        return false;
+        console.warn("[WS Line Dance] Connessione temporaneamente non disponibile; la sessione resta memorizzata.",err);
+        // Keep local access on transient network failures. The server still
+        // checks the cookie on protected operations and on the next refresh.
+        return authenticated;
       }
     })();
     try{return await inFlight;}
