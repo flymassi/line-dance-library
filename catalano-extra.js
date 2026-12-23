@@ -207,7 +207,7 @@
     return data;
   }
 
-  function renderPending(pending,listingError){
+  function renderPending(pending,listingError,mailSenderTesting=false){
     const target=$('#catalanoAdminPending');
     if(!target)return;
     const items=Array.isArray(pending)?pending:[];
@@ -218,6 +218,13 @@
     note.className='catalano-security-note';
     note.textContent='Qui trovi le richieste registrate, anche quando la notifica email non è partita. Le richieste restano disponibili fino alla loro scadenza.';
     target.append(note);
+    if(mailSenderTesting){
+      const warning=document.createElement('p');
+      warning.className='saggio-error';
+      warning.style.display='block';
+      warning.textContent='⚠️ Email in modalità di prova: il mittente Resend non è configurato con un dominio verificato. Le notifiche potrebbero essere rifiutate. Le richieste restano comunque accessibili qui.';
+      target.append(warning);
+    }
     if(listingError){
       const error=document.createElement('p');error.className='saggio-error';
       error.textContent=String(listingError);target.append(error);
@@ -318,7 +325,7 @@
       if (btn) { btn.disabled = true; btn.textContent = 'Caricamento…'; }
       adminPassword = pass;
       const data = await adminRequest('list');
-      renderPending(data.pending,data.pendingError);
+      renderPending(data.pending,data.pendingError,data.mailSenderTesting);
       renderUsers(data.users);
     } catch (ex) {
       adminPassword = '';
@@ -350,7 +357,7 @@
       btn.textContent = revoke ? 'Disconnessione…' : 'Elimino…';
       await adminRequest(revoke ? 'revoke' : 'delete', username);
       const refreshed=await adminRequest('list');
-      renderPending(refreshed.pending,refreshed.pendingError);
+      renderPending(refreshed.pending,refreshed.pendingError,refreshed.mailSenderTesting);
       renderUsers(refreshed.users);
     } catch (ex) {
       if (err) {
