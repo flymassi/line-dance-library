@@ -77,11 +77,9 @@
   requestForm?.addEventListener('reset', () => setTimeout(syncRequestSubmit, 0));
   syncRequestSubmit();
 
-  // Sostituisce il submit originale solo per la richiesta di accredito, mantenendo
-  // la logica principale dell'app e validando tutti i campi prima dell'invio.
+  // Unico gestore per le richieste Catalano: invia tutti i campi obbligatori.
   requestForm?.addEventListener('submit', async e => {
     e.preventDefault();
-    e.stopImmediatePropagation();
 
     const form = e.currentTarget;
     const { name, email, reason, user, pass, pass2 } = getRequestValues();
@@ -142,11 +140,18 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.ok) throw new Error(data?.error || 'Invio non riuscito');
+      const deliveryWarning=String(data.warning||"");
 
       form?.reset();
       status?.classList.add('hidden');
       $('#saggioRequestModal')?.classList.add('hidden');
       $('#catalanoRequestAckModal')?.classList.remove('hidden');
+      const acknowledgement=$('#catalanoRequestDeliveryStatus');
+      if(acknowledgement){
+        acknowledgement.textContent=deliveryWarning
+          ||"Richiesta registrata. La notifica è stata accettata dal servizio email; il recapito finale non è garantito.";
+        acknowledgement.hidden=false;
+      }
       setTimeout(() => $('#catalanoRequestAckOk')?.focus(), 30);
     } catch (ex) {
       console.error('Errore richiesta accesso Catalano', ex);
@@ -178,6 +183,8 @@
       list.classList.add('hidden');
       list.innerHTML = '';
     }
+    const pending=$('#catalanoAdminPending');
+    if(pending){pending.classList.add('hidden');pending.replaceChildren();}
     $('#catalanoAdminModal')?.classList.remove('hidden');
     setTimeout(() => $('#catalanoAdminPass')?.focus(), 30);
   }
@@ -200,6 +207,55 @@
     return data;
   }
 
+  function renderPending(pending,listingError){
+    const target=$('#catalanoAdminPending');
+    if(!target)return;
+    const items=Array.isArray(pending)?pending:[];
+    const heading=document.createElement('h3');
+    heading.textContent='📨 Richieste Catalano in attesa ('+items.length+')';
+    target.replaceChildren(heading);
+    const note=document.createElement('p');
+    note.className='catalano-security-note';
+    note.textContent='Qui trovi le richieste registrate, anche quando la notifica email non è partita. Le richieste restano disponibili fino alla loro scadenza.';
+    target.append(note);
+    if(listingError){
+      const error=document.createElement('p');error.className='saggio-error';
+      error.textContent=String(listingError);target.append(error);
+    }else if(!items.length){
+      const empty=document.createElement('p');empty.className='catalano-admin-empty';
+      empty.textContent='Nessuna richiesta in attesa.';target.append(empty);
+    }
+    for(const entry of items){
+      const card=document.createElement('div');card.className='catalano-admin-user';
+      const info=document.createElement('div');info.className='catalano-admin-user-info';
+      const title=document.createElement('b');
+      title.textContent=String(entry.name||entry.username||'Richiesta');
+      const user=document.createElement('span');user.textContent='@'+String(entry.username||'');
+      const email=document.createElement('small');email.textContent=String(entry.email||'Email non disponibile');
+      const reason=document.createElement('small');reason.textContent='Motivazione: '+String(entry.reason||'—');
+      const date=document.createElement('small');
+      const timestamp=Date.parse(String(entry.requestedAt||''));
+      date.textContent='Ricevuta: '+(Number.isFinite(timestamp)?new Date(timestamp).toLocaleString('it-IT'):'—');
+      const status=document.createElement('small');
+      const statusValue=String(entry.emailStatus||'');
+      status.textContent=statusValue==='accepted'
+        ?'✉️ Email accettata da Resend (recapito non confermato)'
+        :statusValue.startsWith('failed')||statusValue==='not_configured'
+          ?'⚠️ Notifica email non riuscita: richiesta comunque salvata'
+          :'ℹ️ Stato invio email non disponibile';
+      info.append(title,user,email,reason,date,status);
+      card.append(info);
+      if(/^\/api\/catalano-approval\?id=[^ ]+&sig=[^ ]+$/.test(String(entry.approvalUrl||''))){
+        const button=document.createElement('a');
+        button.href=entry.approvalUrl;
+        button.target='_blank';button.rel='noopener noreferrer';
+        button.className='btn btn-primary';button.textContent='Gestisci richiesta';
+        card.append(button);
+      }
+      target.append(card);
+    }
+    target.classList.remove('hidden');
+  }
   function renderUsers(users){
     const list = $('#catalanoAdminList');
     if (!list) return;
@@ -262,6 +318,7 @@
       if (btn) { btn.disabled = true; btn.textContent = 'Caricamento…'; }
       adminPassword = pass;
       const data = await adminRequest('list');
+      renderPending(data.pending,data.pendingError);
       renderUsers(data.users);
     } catch (ex) {
       adminPassword = '';
@@ -292,7 +349,9 @@
       btn.disabled = true;
       btn.textContent = revoke ? 'Disconnessione…' : 'Elimino…';
       await adminRequest(revoke ? 'revoke' : 'delete', username);
-      renderUsers((await adminRequest('list')).users);
+      const refreshed=await adminRequest('list');
+      renderPending(refreshed.pending,refreshed.pendingError);
+      renderUsers(refreshed.users);
     } catch (ex) {
       if (err) {
         err.textContent = ex?.message || 'Operazione non riuscita.';
