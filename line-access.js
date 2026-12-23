@@ -1,4 +1,4 @@
-/* Western Spritz — Line Dance username-only 8-hour access + administrator statistics. */
+/* Western Spritz — persistent Line Dance username access + administrator statistics. */
 (() => {
   const DEVICE_KEY="ws_line_device_v1";
   const NAME_KEY="ws_line_last_username_v1";
@@ -39,7 +39,7 @@
   function deviceConfirmed() {
     try{return localStorage.getItem(CONFIRMED_KEY)==="1";}catch{return false;}
   }
-  function isAuthenticated(){return authenticated&&Date.now()<expiresAt;}
+  function isAuthenticated(){return authenticated;}
   function getUsername(){return isAuthenticated()?username:"";}
   function showError(id,message) {
     const element=$(id);
@@ -74,19 +74,8 @@
   function store(value) {
     authenticated=true;
     username=String(value.user||"");
-    expiresAt=Number(value.expiresAt||0);
-    if(timer)clearTimeout(timer);
-    timer=setTimeout(()=>{
-      if(!authenticated)return;
-      // Sessions still expire; renewal is automatic only on the
-      // authorized device. Do not count idle background tabs as new visits.
-      if(!document.hidden) {
-        refresh();
-      } else {
-        clearLocal();
-        syncUI();
-      }
-    },Math.max(0,expiresAt-Date.now())+30);
+    expiresAt=0; // No automatic session expiration: revocation is server-controlled.
+    if(timer){clearTimeout(timer);timer=null;}
   }
   async function requestSession(action,extras={}) {
     const response=await fetch("/api/line-session",{
@@ -256,7 +245,7 @@
   }
   const eventTitles={
     login:"✅ Accesso",login_replaced:"🔁 Accesso da nuovo dispositivo",
-    auto_resume:"🔄 Accesso automatico dopo 8 ore",
+    auto_resume:"🔄 Ripristino automatico della connessione",
     logout:"🚪 Uscita",admin_revoked:"⛔ Disconnessione amministratore"
   };
   function renderAdmin(data) {
