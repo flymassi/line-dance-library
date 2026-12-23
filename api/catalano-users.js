@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import {
-  deleteStoredUser, listStoredUsers, normalizeUsername, getStoredUser
+  deleteStoredUser, listStoredUsers, normalizeUsername, getStoredUser,
+  listPendingCatalanoRequests, signApprovalId
 } from "../lib/catalano-store.js";
 import {
   verifyCatalanoSession, getCatalanoAccessOverview,
@@ -60,7 +61,18 @@ export default async function handler(req,res) {
         })));
         results.push(...batch);
       }
-      return res.status(200).json({ok:true,users:results});
+      // Pending requests remain accessible even if Resend mail delivery fails.
+      let pending=[],pendingError=null;
+      try{
+        const items=await listPendingCatalanoRequests(100);
+        pending=items.map(item=>({...item,
+          approvalUrl:"/api/catalano-approval?id="+encodeURIComponent(item.id)+
+            "&sig="+encodeURIComponent(signApprovalId(item.id))}));
+      }catch(error){
+        console.error("CATALANO pending request listing failed",error);
+        pendingError="Non è stato possibile leggere le richieste in attesa.";
+      }
+      return res.status(200).json({ok:true,users:results,pending,pendingError});
     }
     const target=normalizeUsername(body.username);
     if (!target) return res.status(400).json({ok:false,error:"Username mancante"});
