@@ -1,5 +1,5 @@
 import {
-  inspectCatalanoSession, logoutCatalanoSession, clearAuthCookie
+  inspectCatalanoSession, logoutCatalanoSession, clearAuthCookie, refreshCatalanoCookie
 } from "../lib/catalano-access.js";
 
 export default async function handler(req,res) {
@@ -28,10 +28,11 @@ export default async function handler(req,res) {
         authenticated:false,
         code:replaced ? "SESSION_REPLACED" : "SESSION_INVALID",
         error:replaced
-          ? "La tua sessione Catalano è stata disconnessa perché è stato effettuato un nuovo accesso con le stesse credenziali."
-          : "Sessione scaduta o non autorizzata."
+          ? "La tua sessione Catalano non è più attiva."
+          : "Sessione non autorizzata o disconnessa."
       });
     }
+    refreshCatalanoCookie(req,res);
     return res.status(200).json({ok:true,authenticated:true,...result.session});
   } catch(error) {
     console.error("CATALANO session verification failed",error);
