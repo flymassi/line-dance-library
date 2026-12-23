@@ -70,6 +70,8 @@
   });
   if(!document.body.classList.contains("ws-started"))
     observer.observe(document.body,{attributes:true,attributeFilter:["class"]});
+  // Independent, low-frequency check: never call or modify the song-card renderer.
+  const watcher=setInterval(refresh,2000);
   window.addEventListener("ws-session-view-change",refresh);
   window.addEventListener("focus",refresh);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
