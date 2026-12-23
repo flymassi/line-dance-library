@@ -260,8 +260,6 @@ function syncCourseFilterUI(){
   $('.year-chip').forEach(btn => {
     btn.classList.toggle('active', String(btn.dataset.year) === String(FILTER.year));
   });
-  // Independent header greeting stays in sync with the selected course and login.
-  window.dispatchEvent(new Event('ws-session-view-change'));
 }
 
 /* ====== RENDER CARDS ====== */
