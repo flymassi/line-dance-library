@@ -257,7 +257,7 @@ function syncCourseFilterUI(){
   const yearFilters = $('#yearFilters');
   if (yearFilters) yearFilters.classList.toggle('hidden', FILTER.course === 'catalano');
 
-  $('.year-chip').forEach(btn => {
+  document.querySelectorAll('.year-chip').forEach(btn => {
     btn.classList.toggle('active', String(btn.dataset.year) === String(FILTER.year));
   });
 }
