@@ -72,7 +72,7 @@ export default async function handler(req,res) {
         console.error("CATALANO pending request listing failed",error);
         pendingError="Non è stato possibile leggere le richieste in attesa.";
       }
-      return res.status(200).json({ok:true,users:results,pending,pendingError});
+      return res.status(200).json({ok:true,users:results,pending,pendingError,mailSenderTesting:!process.env.CATALANO_FROM_EMAIL});
     }
     const target=normalizeUsername(body.username);
     if (!target) return res.status(400).json({ok:false,error:"Username mancante"});
