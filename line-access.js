@@ -174,6 +174,7 @@
     const button=$("lineLoginSubmit");
     if(button){button.disabled=true;button.textContent="Accesso…";}
     showError("lineLoginError","");
+    $("lineUsername")?.removeAttribute("aria-invalid");
     try{
       const name=String(user||"").trim().replace(/\s+/g," ");
       if(name.length<2||name.length>30||!/^[\p{L}\p{N}][\p{L}\p{N}._ -]*$/u.test(name)){
@@ -186,6 +187,11 @@
         body:JSON.stringify({action:"login",username:name,deviceId:getDeviceId()})
       });
       const data=await response.json().catch(()=>({}));
+      if(response.status===409||data.code==="NAME_TAKEN"){
+        const warning=new Error("Nickname già in uso su un altro dispositivo. Per accedere, scegline uno diverso oppure chiedi all’amministratore di liberarlo.");
+        warning.code="NAME_TAKEN";
+        throw warning;
+      }
       if(!response.ok||!data.ok)throw new Error(data.error||"Accesso non riuscito.");
       if(epoch!==generation)return;
       store(data);
@@ -194,6 +200,11 @@
       syncUI();
     }catch(err){
       showError("lineLoginError",err?.message||"Accesso temporaneamente non disponibile.");
+      if(err?.code==="NAME_TAKEN"){
+        const input=$("lineUsername");
+        input?.setAttribute("aria-invalid","true");
+        $("lineLoginError")?.focus({preventScroll:true});
+      }
     }finally{
       loginPending=false;
       if(button){button.disabled=false;button.textContent="🤠 Entra nella libreria";}
