@@ -4,6 +4,14 @@
 .line-access-explainer {font-size:12px;line-height:1.65;opacity:.84}
 .line-access-footnote {font-size:11px;line-height:1.5;opacity:.7;margin:10px 0 0}
 #lineLoginError,#lineAdminError {color:#ffb4a9;font-size:12px;line-height:1.45}
+/* Keep nickname conflicts prominent, accessible and visible inside the modal. */
+#lineLoginError.line-login-warning:not(.hidden){
+ display:block!important;margin:13px 0;padding:12px 14px;border-radius:12px;
+ border:1px solid #ffc09a;background:rgba(112,29,25,.90);color:#fff3e8;
+ box-shadow:0 6px 16px rgba(0,0,0,.24);
+ font-size:13px;line-height:1.55;font-weight:750;
+}
+#lineUsername[aria-invalid="true"]{border:2px solid #ffb392!important;box-shadow:0 0 0 3px rgba(190,48,35,.18)}
 .line-access-button-row {display:flex;flex-wrap:wrap;gap:8px}
 .line-access-button-row .btn {flex:1;min-width:130px}
 .line-admin-card {width:min(95vw,850px);max-height:92vh;overflow:auto}
