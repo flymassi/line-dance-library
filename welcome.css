@@ -1,0 +1,34 @@
+/* Western Spritz — nickname always visible and one daily greeting. */
+.ws-nickname-chip{
+  position:relative;z-index:3;display:inline-flex;align-items:center;justify-content:center;
+  gap:4px;max-width:min(94vw,540px);margin:0 auto 12px;padding:8px 15px;
+  border-radius:999px;border:1px solid rgba(255,221,157,.68);
+  background:linear-gradient(120deg,rgba(26,41,38,.96),rgba(83,48,29,.94));
+  box-shadow:0 5px 16px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.13);
+  color:#fff0d4;font:600 12px/1.35 system-ui,sans-serif;
+  overflow-wrap:anywhere;flex-wrap:wrap;
+}
+.ws-nickname-chip strong{color:#ffe09a;font-size:13px;font-weight:900}
+.ws-nickname-chip small{color:#e5cda9;font-size:10px;font-weight:650}
+.ws-nickname-chip[hidden],.ws-howdy-toast[hidden]{display:none!important}
+.ws-howdy-toast{
+  position:fixed;z-index:3100;top:clamp(85px,15vw,142px);left:50%;
+  width:min(calc(100vw - 28px),510px);transform:translateX(-50%);
+  display:flex;align-items:center;gap:12px;padding:15px 16px;
+  border:2px solid #e8ba6e;border-radius:17px;
+  background:linear-gradient(135deg,#203934 0%,#4a2c28 65%,#241c1c 100%);
+  box-shadow:0 16px 42px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.17);
+  color:#fff2d6;animation:wsHowdyAppear .35s ease both;
+}
+.ws-howdy-star{font:800 28px Georgia,serif;color:#f5cf81;flex:0 0 auto}
+.ws-howdy-copy{display:grid;gap:4px;min-width:0;flex:1}
+.ws-howdy-copy strong{font:800 clamp(16px,3.8vw,22px)/1.22 Georgia,serif;color:#ffdfa2}
+.ws-howdy-copy small{font:600 12px/1.3 system-ui,sans-serif;color:#f0d7b6}
+#wsHowdyDismiss{align-self:start;flex:0 0 auto;cursor:pointer;background:rgba(255,255,255,.08);
+ border:1px solid rgba(255,228,167,.35);color:#fff3dc;border-radius:9px;padding:5px 8px}
+@keyframes wsHowdyAppear{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:reduce){.ws-howdy-toast{animation:none}}
+@media(max-width:600px){
+  .ws-nickname-chip{margin-bottom:10px;padding:7px 12px;font-size:11px}
+  .ws-howdy-toast{top:105px;padding:12px}
+}
