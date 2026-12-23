@@ -1,5 +1,5 @@
 import {
-  loginLine,resumeLine,inspectLineSession,logoutLine,limitLineLogin,
+  loginLine,resumeLine,inspectLineSession,logoutLine,limitLineLogin,refreshLineCookie,
   normalizeLineUsername,validLineUsername,lineAdminOverview,revokeLineUser
 } from "../lib/line-access.js";
 import crypto from "node:crypto";
@@ -109,6 +109,7 @@ export default async function handler(req,res) {
             ? "Un altro dispositivo ha effettuato l'accesso con lo stesso username."
             : "Sessione non attiva. Inserisci nuovamente lo username."});
       }
+      refreshLineCookie(req,res);
       return res.status(200).json({ok:true,authenticated:true,...result.session});
     }
     if (action==="logout") {
@@ -117,6 +118,9 @@ export default async function handler(req,res) {
     }
     return res.status(400).json({ok:false,error:"Azione non valida"});
   } catch(error) {
+    if (error.code==="NAME_TAKEN") {
+      return res.status(409).json({ok:false,code:error.code,error:error.message});
+    }
     if (error.code==="BAD_USER"||error.code==="BAD_DEVICE") {
       return res.status(400).json({ok:false,error:error.message});
     }
