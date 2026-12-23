@@ -40,7 +40,7 @@
     const title = document.createElement("strong");
     title.textContent = "🔒 Sessione Catalano terminata";
     const message = document.createElement("p");
-    message.textContent = "Un altro dispositivo ha effettuato l'accesso con lo stesso username e password. Per sicurezza questa sessione è stata disconnessa.";
+    message.textContent = "La sessione non è più autorizzata. Se sei stato disconnesso dall’amministratore, puoi richiedere un nuovo accesso.";
     body.append(title, message);
     const button = document.createElement("button");
     button.type = "button";
