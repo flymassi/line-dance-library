@@ -21,7 +21,7 @@
     return device;
   }
   function isAuthenticated() {
-    return authenticated && Date.now() < expiresAt;
+    return authenticated;
   }
   function isAdmin() { return isAuthenticated() && admin; }
   function getUsername() { return isAuthenticated() ? username : ""; }
@@ -60,18 +60,12 @@
       }
     } catch (error) { console.error("CATALANO refresh UI",error); }
   }
-  function expire() {
-    const previous = authenticated;
-    clearLocal();
-    updateInterface(previous);
-  }
   function storeSession(value) {
     authenticated = true;
     admin = !!value.admin;
     username = String(value.user || "");
-    expiresAt = Number(value.expiresAt || 0);
-    if (expiryTimer) clearTimeout(expiryTimer);
-    expiryTimer = setTimeout(expire, Math.max(0,expiresAt-Date.now()) + 25);
+    expiresAt = 0; // Revoked only by explicit logout or administrator action.
+    if (expiryTimer) { clearTimeout(expiryTimer); expiryTimer = null; }
   }
   async function refresh() {
     if (requestInFlight) return requestInFlight;
