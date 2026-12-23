@@ -80,6 +80,7 @@
         });
         const payload = await res.json().catch(()=>({}));
         if (generation !== authGeneration) return false;
+        if (res.status >= 500) throw Error(payload?.error || "Servizio temporaneamente non disponibile.");
         if (!res.ok || !payload?.ok || !payload?.authenticated) {
           const replaced = payload?.code === "SESSION_REPLACED";
           clearLocal();
@@ -93,11 +94,10 @@
         return true;
       } catch (error) {
         if (generation !== authGeneration) return false;
-        // Fail closed when the server cannot be reached.
-        console.error("CATALANO session validation",error);
-        clearLocal();
-        if (previous) updateInterface(previous);
-        return false;
+        // A temporary network error is not a logout. Server-protected
+        // actions still require valid cookies and will be rechecked.
+        console.warn("CATALANO session verification temporarily unavailable",error);
+        return authenticated;
       }
     })();
     try { return await requestInFlight; }
