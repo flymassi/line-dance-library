@@ -1,0 +1,23 @@
+/* Western Spritz Christmas theme and falling festive decorations — no calendar. */
+body.ws-holiday {--brand:#bb3537;--brandText:#ffe8bf;--glass:rgba(36,29,32,.67);--line:rgba(249,210,140,.33);}
+body.ws-holiday #bg-main {filter:brightness(.65) saturate(.85) sepia(.16)}
+body.ws-holiday #bg-blur {filter:blur(4px) brightness(.53) saturate(.83)}
+body.ws-holiday .hero-sign {filter:drop-shadow(0 5px 16px rgba(244,205,136,.26))}
+body.ws-holiday .course-switch {border-color:rgba(249,213,143,.35);background:linear-gradient(115deg,rgba(14,54,43,.64),rgba(92,22,34,.68))}
+body.ws-holiday .course-tab.active {box-shadow:0 0 0 1px rgba(250,208,125,.27),0 6px 15px rgba(0,0,0,.28)}
+body.ws-holiday .btn-primary {background:linear-gradient(120deg,#9e242c,#d54348);color:#fff4df;border:1px solid rgba(255,220,158,.55)}
+body.ws-holiday .card:not(.card-asia-special) {border-color:rgba(238,207,149,.34)}
+body.ws-holiday .hero:before {
+  content:"";position:absolute;left:4%;right:4%;top:142px;height:10px;
+  pointer-events:none;border-radius:100%;
+  background:repeating-linear-gradient(90deg,transparent 0 12px,rgba(218,175,78,.53) 14px,transparent 16px);
+  opacity:.45;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))
+}
+#wsHolidaySnow{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+.ws-snowflake{position:absolute;top:-8vh;left:var(--x);font-size:var(--size);opacity:var(--opacity);line-height:1;
+  color:rgba(255,255,255,.92);text-shadow:0 0 5px rgba(255,255,255,.5);
+  animation:wsSnowfall var(--duration) linear var(--delay) infinite;
+  will-change:transform}
+@keyframes wsSnowfall{from{transform:translate3d(0,-10vh,0) rotate(0)}
+to{transform:translate3d(var(--drift),115vh,0) rotate(190deg)}}
+@media (prefers-reduced-motion:reduce){.ws-snowflake{animation:none;display:none}}
