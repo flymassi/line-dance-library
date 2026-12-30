@@ -12,7 +12,7 @@
   container.id="wsHolidaySnow";
   container.setAttribute("aria-hidden","true");
   container.style.pointerEvents="none";
-  const glyphs=["❄️","🎄","☃️","❅","🎁","❄️","❄️","🎅🏻"];
+  const glyphs=["❄️","🎄","🍾","✨","🎉","❄️","❄️","🎅🏻"];
   for(let i=0;i<60;i++){
     const glyph=glyphs[i%glyphs.length];
     const particle=document.createElement("span");
